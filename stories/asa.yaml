@@ -1,0 +1,68 @@
+# 目覚ましから逃げる朝 (約30秒)
+title:
+  - 目覚ましから
+  - 全力で逃げてみた
+music: cozy
+
+cast:
+  sora: {hair: short, hair_color: brown, outfit: pajamas, color: sky, voice: M1}
+
+scenes:
+  - set: bedroom
+    put:
+      bed: {}
+      sora: {in: bed}
+      table: {at: [1.0, 0.55]}
+      alarm: {atop: table, at: [0, 0, 0.55]}
+    beats:
+      - {sec: 1.3, tag: "7:00", camera: close alarm, do: {alarm: ring, sora: sleep}, face: {sora: sleep}, sfx: ring}
+      - {who: sora, say: あと5分だけ…, camera: medium sora alarm, do: {sora: slap, alarm: squash}, face: {sora: sleepy}, sfx: thud@0.18}
+      - {sec: 1.1, tag: "7:05", camera: close alarm shake, do: {alarm: hop, sora: sleep}, face: {sora: sleep}, sfx: ring}
+      - {who: sora, say: もう、うるさいなあ！, camera: close sora push, do: {sora: panic}, face: {sora: angry}, sfx: boing}
+      - {who: sora, say: そうだ、静かな所で寝よう。, camera: close sora, do: {sora: think, alarm: still}, face: {sora: smug}, sfx: ding}
+
+  - set: {name: clouds, speed: 1.2}
+    put:
+      bed: {prop: balloonbed, do: float}
+      sora: {in: bed}
+      alarm: {prop: propeller, at: [1.05, -0.35, 1.15], do: gone}
+    beats:
+      - {who: sora, say: 雲の上なら静かでしょ。, camera: far sora push, do: {sora: stretch}, face: {sora: joy}, sfx: whoosh}
+      - {sec: 0.9, camera: medium sora, do: {sora: sleep}, face: {sora: sleep}}
+      - {sec: 1.0, camera: wide sora alarm, do: {alarm: arrive}, sfx: [whoosh, ring@0.35]}
+      - {who: sora, say: なんで飛べるの！？, camera: close sora, do: {sora: shock, alarm: ring}, face: {sora: shock}, sfx: gasp}
+
+  - set: {name: clouds, speed: 7}
+    music: chase
+    put:
+      bed: {prop: rocketbed, do: shake}
+      sora: {in: bed}
+      alarm: {prop: propeller, at: [1.25, -0.2, 0.9], do: ring}
+    beats:
+      - {who: sora, say: もっと遠くに行こう！, camera: wide sora alarm shake, do: {sora: point}, face: {sora: angry}, sfx: rocket}
+      - {sec: 1.1, camera: far low, do: {bed: fly, sora: cheer}, face: {sora: joy}, sfx: whoosh}
+
+  - set: moon
+    music: space
+    put:
+      bed: {prop: rocketbed, at: [0, 0.2], do: arrive}
+      sora: {in: bed, wear: [helmet]}
+      alarm: {prop: propeller, at: [1.15, -0.5, 0.45], do: gone}
+    beats:
+      - {sec: 1.2, camera: far, do: {sora: idle}, sfx: thud@0.35}
+      - {who: sora, say: 月なら音も届かないよ。, camera: medium sora push, do: {bed: still, sora: talk}, face: {sora: smug}}
+      - {sec: 1.5, text: （鳴っている）, camera: wide sora alarm, do: {alarm: ring, sora: idle}}
+      - {who: sora, say: 聞こえなーい。, camera: close sora, do: {sora: wave}, face: {sora: joy}, sfx: sparkle}
+      - {sec: 1.3, text: すやぁ…, camera: wide sora alarm pull, do: {sora: sleep}, face: {sora: sleep}}
+
+  - set: moon
+    music: none
+    put:
+      bed: {prop: rocketbed, at: [-0.9, 1.0], turn: 14}
+      sora: {at: [0.35, -0.5], wear: [helmet]}
+      phone: {at: [-0.55, -0.7, 0.45], text: "12:00", size: 1.6, do: gone}
+    beats:
+      - {who: sora, say: よく寝たー！, camera: medium sora, do: {sora: stretch}, face: {sora: joy}, sfx: sparkle}
+      - {sec: 1.0, camera: close phone push, do: {phone: pop}, sfx: buzz}
+      - {who: sora, say: お昼！？, camera: face sora, do: {sora: shock}, face: {sora: shock}, sfx: gasp}
+      - {who: sora, say: 遅刻だーっ！, sec: 1.8, tag: 学校まで 38万km, camera: far sora pull, do: {sora: panic, phone: gone}, face: {sora: worried}, sfx: fail}

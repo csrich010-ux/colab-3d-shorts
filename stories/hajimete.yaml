@@ -1,0 +1,23 @@
+# いちばん短い見本。まずはこれを書きかえてみてください。
+title:
+  - カップ麺の3分を
+  - 待てない人
+music: sneaky
+
+cast:
+  mei: {hair: bun, hair_color: black, outfit: hoodie, color: mint, pants: navy, voice: F1}
+  ken: {hair: bowl, hair_color: brown, outfit: tshirt, color: orange, wear: glasses, voice: M2}
+
+scenes:
+  - set: kitchen
+    put:
+      table: {at: [0, -0.45]}
+      cup: {atop: table, at: [0, 0, 0.55]}
+      mei: {at: [-0.85, 0.05], turn: 25}
+      ken: {at: [0.85, 0.05], turn: -25}
+    beats:
+      - {who: ken, say: 3分待ってね。, camera: wide, do: {ken: point, mei: idle}, face: {ken: happy}}
+      - {sec: 1.0, tag: 1秒後, camera: close mei push, do: {mei: shiver}, face: {mei: worried}, sfx: ding}
+      - {who: mei, say: もう無理！, camera: close mei, do: {mei: panic}, face: {mei: angry}, sfx: boing}
+      - {who: ken, say: まだお湯入れてないよ。, camera: medium ken cup, do: {ken: talk, mei: shock}, face: {ken: smug, mei: shock}}
+      - {sec: 1.4, camera: wide pull, do: {mei: sad, ken: dance}, face: {mei: sad, ken: joy}, sfx: fail}

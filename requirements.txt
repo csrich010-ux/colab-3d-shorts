@@ -1,0 +1,5 @@
+supertonic
+pyyaml
+soundfile
+pillow
+numpy

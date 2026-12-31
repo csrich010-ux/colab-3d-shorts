@@ -1,7 +1,9 @@
 work/
 out/
-__pycache__/
-*.pyc
+tanpen
+.zig-cache/
+zig-out/
 sounds/
 voices/
 sozai/
+Irodori-TTS/

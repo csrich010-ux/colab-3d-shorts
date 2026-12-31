@@ -5,28 +5,34 @@
 音を先に完成させて、そこに絵を合わせています。
 
 ```
-oto/koe.json  → oto/koe.py    声を録る (Irodori-TTS、GPU)
-oto/sozai.json → oto/sozai.py  音楽と効果音を集める (CC0)
-                oto/oto.py    秒の時間表どおりに重ねる → sound.m4a, voice.m4a
-yukyu.yaml    → make.py       絵を作って、音と合わせる
+oto/koe.json   → ./tanpen koe      声を録る (Irodori-TTS、GPU)
+oto/sozai.json → ./tanpen sozai    音楽と効果音を集める (CC0)
+                 oto/oto.zig      秒の時間表どおりに重ねる → sound.m4a, voice.m4a
+yukyu.yaml     → ./tanpen          絵を作って、音と合わせる
 ```
 
 絵だけ作り直すなら、音はもう入っているのでこれだけで動きます。
 
 ```bash
-python make.py stories/yukyu/yukyu.yaml --preview
-python make.py stories/yukyu/yukyu.yaml --fps 30
+./tanpen stories/yukyu/yukyu.yaml --preview
+./tanpen stories/yukyu/yukyu.yaml --fps 30
 ```
 
 音から作り直すとき:
 
 ```bash
-cd stories/yukyu/oto
-python sozai.py     # 39MB。1回だけ
-python oto.py
+./tanpen sozai stories/yukyu/oto     # 1回だけ
+zig build yukyu-oto
 ```
 
-声を録り直すときは [`oto/koe.py`](oto/koe.py) の頭にある手順を見てください。録ったものは `oto/koe` に入っています。
+声を録り直すとき (GPU が要ります。T4 GPU で1本40秒くらい):
+
+```bash
+git clone https://github.com/Aratako/Irodori-TTS && (cd Irodori-TTS && uv sync --extra cu128)
+./tanpen koe stories/yukyu/oto
+```
+
+録ったものは `oto/koe` に入っています。もうあるセリフは飛ばすので、録り直したいファイルを先に消してください。`koe.json` の `seed` を変えると言い方が変わり、`ref` に書いた録音の声をまねます。Irodori-TTS だけは Python のプログラムで、`./tanpen koe` がそれを呼び出しています。
 
 ## 話の組み立て
 
@@ -39,7 +45,7 @@ python oto.py
 | 25〜34 | 結。借りたハンコは、部長の退職届に | しのび足の曲、追いかけっこの曲 |
 | 34〜37 | 新人が有給届を出す。椅子にいるのは…。最初の場面につながる | 部屋の音だけ |
 
-声の時間が基準です。`oto.py` は前のセリフの終わりから次の音の位置を決めるので、1か所を縮めると後ろが全部ついてきます。`oto.py` が最後に出す秒の一覧を見て、`yukyu.yaml` の `until` を合わせます。
+声の時間が基準です。`oto.zig` は前のセリフの終わりから次の音の位置を決めるので、1か所を縮めると後ろが全部ついてきます。`oto.zig` が最後に出す秒の一覧を見て、`yukyu.yaml` の `until` を合わせます。
 
 ## 使った素材
 

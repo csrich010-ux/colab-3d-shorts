@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
-# Colab に必要なものを入れる。2回目からは何もしない。
+# 必要なものを入れて、./tanpen を作る。2回目からは、変わった所だけ作り直す。
 set -euo pipefail
-VER=4.2.3
+cd "$(dirname "$0")"
+VER=0.17.1
 
-if [ ! -x /opt/blender/blender ]; then
-  echo "Blender $VER を入れています"
-  mkdir -p /opt/blender
-  curl -fsSL "https://download.blender.org/release/Blender${VER%.*}/blender-$VER-linux-x64.tar.xz" | tar -xJ --strip-components=1 -C /opt/blender
+if ! command -v zig >/dev/null || [ "$(zig version)" != "$VER" ]; then
+  echo "Zig $VER を入れています"
+  CPU=$(uname -m)
+  mkdir -p "/opt/zig-$VER"
+  curl -fsSL --retry 5 --retry-all-errors "https://ziglang.org/download/$VER/zig-$CPU-linux-$VER.tar.xz" | tar -xJ --strip-components=1 -C "/opt/zig-$VER"
+  ln -sf "/opt/zig-$VER/zig" /usr/local/bin/zig
 fi
 
-if ! fc-list 2>/dev/null | grep -q NotoSansCJK-Black; then
-  echo "日本語フォントと部品を入れています"
+if ! command -v ffmpeg >/dev/null || ! find /usr/share/fonts -name 'NotoSansCJK-Black.ttc' 2>/dev/null | grep -q .; then
+  echo "日本語フォントと FFmpeg を入れています"
   apt-get -qq update 2>/dev/null
-  apt-get -qq install -y fonts-noto-cjk fonts-noto-cjk-extra ffmpeg libxi6 libxkbcommon0 libsm6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 >/dev/null
+  apt-get -qq install -y fonts-noto-cjk fonts-noto-cjk-extra ffmpeg curl >/dev/null
 fi
 
-echo "音声合成などを入れています"
-pip install -q -r "$(dirname "$0")/requirements.txt"
-
-/opt/blender/blender --version | head -n 1
-nvidia-smi --query-gpu=name --format=csv,noheader || echo "GPU がありません。ランタイムのタイプを T4 GPU に変えてください。"
+echo "プログラムを組み立てています"
+zig build
+nvidia-smi --query-gpu=name --format=csv,noheader || echo "GPU がありません。Colab なら、ランタイムのタイプを T4 GPU に変えてください。"
+echo "準備ができました"

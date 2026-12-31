@@ -4,6 +4,8 @@
 
 台本を書くと、キャラクターが動いてしゃべる縦型の動画 (1080x1920) ができます。モデリングもキーフレームも要りません。ブラウザと Google Colab だけで動くので、自分のパソコンの性能は関係ありません。
 
+動画を作るプログラムは全部 [Zig](https://ziglang.org/) で書いてあります。Blender などの3Dソフトは使わず、光をたどって絵にするレンダラーも、GPU で動く部分も、ざらつき取りも、字幕も、音楽も、このリポジトリのコードだけで動きます。
+
 | 上司の「ちょっといい？」から逃げた末路 | 有給を1秒だけ取れた末路 |
 |---|---|
 | ![動き](docs/nige.gif) | ![動き](docs/yukyu.gif) |
@@ -30,15 +32,24 @@
 ```bash
 git clone https://github.com/csrich010-ux/colab-3d-shorts.git && cd colab-3d-shorts
 bash setup.sh
-python make.py stories/asa.yaml --preview   # 場面ごとの静止画
-python make.py stories/asa.yaml --draft     # 小さい画質で最後まで
-python make.py stories/asa.yaml             # 本番
-python make.py stories/asa.yaml --preview --at 1.5 3.2   # 1.5秒と3.2秒だけ見る
+./tanpen stories/asa.yaml --preview   # 場面ごとの静止画
+./tanpen stories/asa.yaml --draft     # 小さい画質で最後まで
+./tanpen stories/asa.yaml             # 本番
+./tanpen stories/asa.yaml --at 1.5 3.2   # 1.5秒と3.2秒だけ見る
 ```
 
 できたものは `out/` に入ります。途中で止まっても、ランタイムが残っていれば同じコマンドで続きから始まります。ランタイムが終了するとファイルも消えるので、できあがったらすぐにダウンロードしてください。
 
-25秒の動画を T4 GPU で作ると、静止画の確認が1分、`--draft` が6分、本番が35分くらいです。`--fps 30` を付けると動きがなめらかになります。37秒の見本2本は、`--fps 30` の本番を L4 GPU で作って、それぞれ30〜35分でした。
+T4 GPU での目安 (`setup.sh` は最初の1回だけ3〜4分):
+
+| 作るもの | 時間 |
+|---|---|
+| 場面の静止画 | 数秒 |
+| 25秒の動画の `--draft` | 1〜2分 |
+| 25秒の動画の本番 | 20分くらい |
+| 37秒の見本2本を `--fps 30` で | それぞれ35分くらい |
+
+`--samples` を増やすときれいになり、そのぶん長くかかります。GPU がなくても CPU で動きますが、とても遅いので静止画の確認向けです。描いた絵は GPU でも CPU でも同じになります。
 
 ## 使っているもの
 
@@ -46,12 +57,12 @@ python make.py stories/asa.yaml --preview --at 1.5 3.2   # 1.5秒と3.2秒だけ
 
 | もの | 役割 |
 |---|---|
-| [Blender 4.2 LTS](https://www.blender.org/) | 3Dの組み立てとレンダリング (Cycles、GPU) |
-| [Supertonic](https://github.com/supertone-inc/supertonic) | 日本語の音声合成。Colabの中で動く |
-| [Noto Sans CJK](https://github.com/notofonts/noto-cjk) | 字幕の文字 |
+| [Zig 0.17.1](https://ziglang.org/) | プログラムの組み立て。GPU 用の命令 (PTX) もここで作る |
+| [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) と [ONNX Runtime](https://onnxruntime.ai/) | 日本語の音声合成。最初に声を使うときに取り寄せる。Colabの中で動く |
+| [Noto Sans CJK](https://github.com/notofonts/noto-cjk) | 字幕と立体の文字 |
 | [FFmpeg](https://ffmpeg.org/) | 映像と音をまとめる |
 
-キャラクターと小物と背景は、丸い箱や円柱を組み合わせてコードで作っています。音楽と効果音も `studio/sound.py` が波形から作るので、素材を探す必要はありません。
+キャラクターと小物と背景は、丸い箱や円柱を組み合わせてコードで作っています。音楽と効果音も `src/sound.zig` が波形から作るので、素材を探す必要はありません。
 
 音声のモデルには [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3) の利用条件があります。人になりすます用途などは禁止されています。
 
@@ -59,10 +70,12 @@ python make.py stories/asa.yaml --preview --at 1.5 3.2   # 1.5秒と3.2秒だけ
 
 ```
 台本 (YAML)
-  → 声を作り、長さから各カットの時間を決める     make.py, studio/voice.py
-  → キャラ・小物・背景を組み立てて1コマずつ描く   studio/render.py, cast.py, props.py, sets.py, moves.py
-  → 音楽と効果音を作り、声に合わせて音量を下げる   studio/sound.py
-  → タイトルと字幕をのせて mp4 にする             studio/captions.py
+  → まちがいを全部さがす                         src/yaml.zig, plan.zig
+  → 声を作り、長さから各カットの時間を決める       src/voice.zig, plan.zig
+  → キャラ・小物・背景を組み立てて動かす           src/cast.zig, props.zig, sets.zig, moves.zig, stage.zig
+  → 光をたどって1コマずつ絵にし、ざらつきを消す     src/trace.zig, denoise.zig (GPU と CPU で同じコード)
+  → 音楽と効果音を作り、声に合わせて音量を下げる     src/sound.zig
+  → タイトルと字幕をのせて mp4 にする               src/captions.zig, main.zig
 ```
 
 口の動きは声の大きさに合わせています。
@@ -104,7 +117,7 @@ scenes:
 | `hair` | `short` `bowl` `spiky` `bob` `bun` `long` `bald` `none` |
 | `outfit` | `tshirt` `shirt` `pajamas` `hoodie` `suit` `apron` |
 | `wear` | `glasses` `headphones` `cap` `nightcap` `helmet` `mustache` `earplugs` `sunglasses` `lei` |
-| `color` `pants` `trim` `shoes` `hair_color` `skin` | 色の名前か `"#rrggbb"`。名前は `studio/looks.py` |
+| `color` `pants` `trim` `shoes` `hair_color` `skin` | 色の名前か `"#rrggbb"`。名前は `src/scene.zig` |
 | `eyes` `hair_glow` | 光る目の色と、髪の光る強さ (0〜1くらい)。場面の `put` にも書けるので、変身に使える |
 | `voice` `speed` | `M1`〜`M5`、`F1`〜`F5`。`speed` は速さ (ふつうは0.98) |
 
@@ -179,4 +192,6 @@ scenes:
 
 ## 増やすには
 
-新しい小物は `studio/props.py` に関数を1つ足すだけです。関数の名前がそのまま台本で使えます。場所は `sets.py`、動きは `moves.py` も同じ形です。
+新しい小物は `src/props.zig` の `Kind` に名前を足して、`build` に形を書きます。その名前がそのまま台本で使えます。場所は `src/sets.zig`、動きは `src/moves.zig` も同じ形です。直したあとは `zig build` で `./tanpen` が新しくなります。
+
+`zig build test` で部品のテストが動きます。

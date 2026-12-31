@@ -5,28 +5,34 @@
 [「有給を1秒だけ取れた末路」](../yukyu)と同じく、音を先に完成させて、そこに絵を合わせています。
 
 ```
-oto/koe.json  → oto/koe.py    声を録る (Irodori-TTS、GPU)
-oto/sozai.json → oto/sozai.py  音楽と効果音を集める (CC0)
-                oto/oto.py    秒の時間表どおりに重ねる → sound.m4a, voice.m4a
-nige.yaml     → make.py       絵を作って、音と合わせる
+oto/koe.json   → ./tanpen koe      声を録る (Irodori-TTS、GPU)
+oto/sozai.json → ./tanpen sozai    音楽と効果音を集める (CC0)
+                 oto/oto.zig      秒の時間表どおりに重ねる → sound.m4a, voice.m4a
+nige.yaml      → ./tanpen          絵を作って、音と合わせる
 ```
 
 絵だけ作り直すなら、音はもう入っているのでこれだけで動きます。
 
 ```bash
-python make.py stories/nige/nige.yaml --preview
-python make.py stories/nige/nige.yaml --fps 30     # L4 GPU で約35分
+./tanpen stories/nige/nige.yaml --preview
+./tanpen stories/nige/nige.yaml --fps 30     # T4 GPU で35分くらい
 ```
 
-音から作り直すとき (`scipy` が要ります。Colab には最初から入っています):
+音から作り直すとき:
 
 ```bash
-cd stories/nige/oto
-python sozai.py     # 1回だけ
-python oto.py
+./tanpen sozai stories/nige/oto     # 1回だけ
+zig build nige-oto
 ```
 
-声を録り直すときは [`oto/koe.py`](oto/koe.py) の頭にある手順を見てください。録ったものは `oto/koe` に入っています。
+声を録り直すとき (GPU が要ります。T4 GPU で1本40秒くらい):
+
+```bash
+git clone https://github.com/Aratako/Irodori-TTS && (cd Irodori-TTS && uv sync --extra cu128)
+./tanpen koe stories/nige/oto
+```
+
+録ったものは `oto/koe` に入っています。もうあるセリフは飛ばすので、録り直したいファイルを先に消してください。`koe.json` の `seed` を変えると言い方が変わり、`ref` に書いた録音の声をまねます。Irodori-TTS だけは Python のプログラムで、`./tanpen koe` がそれを呼び出しています。
 
 ## 話の組み立て
 
@@ -40,7 +46,7 @@ python oto.py
 
 同じ言葉をくり返す話なので、部長の「ちょっといい？」は毎回ちがう言い方で録っています (やさしく、元気に、ささやいて、走りながら、オペラのように)。
 
-声の時間が基準です。`oto.py` は前のセリフの終わりから次の音の位置を決めるので、1か所を縮めると後ろが全部ついてきます。`oto.py` が最後に出す秒の一覧を見て、`nige.yaml` の `until` を合わせます。
+声の時間が基準です。`oto.zig` は前のセリフの終わりから次の音の位置を決めるので、1か所を縮めると後ろが全部ついてきます。`oto.zig` が最後に出す秒の一覧を見て、`nige.yaml` の `until` を合わせます。
 
 ## この話で使った書き方
 

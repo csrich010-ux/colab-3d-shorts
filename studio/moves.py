@@ -222,6 +222,53 @@ def sit(t):
     return pose(hl=(0.40, -0.26, 0.50), hr=(-0.40, -0.26, 0.50), tilt=(-6, 0, 0), head=(4, 3 * S(t * 1.1), 0), fl=(0.12, -0.34, 0.04), fr=(-0.12, -0.34, 0.04))
 
 
+def dodge(t):
+    """のけぞってよける。"""
+    k = 1 - (1 - min(1, t / 0.22)) ** 3
+    a = t * 9
+    return pose(tilt=(-74 * k, 0, 0), off=(0, 0.16 * k, 0.04 * k), head=(30 * k, 0, 0), hl=(0.62, 0.05 + 0.26 * C(a), 0.80 + 0.26 * S(a)), hr=(-0.62, 0.05 - 0.26 * C(a), 0.80 - 0.26 * S(a)),
+                fl=(0.19, -0.05, 0), fr=(-0.19, -0.05, 0))
+
+
+def glide(t):
+    """腕を組んだまま、足だけ全力で走る。"""
+    p = _step(t, 24, 0.36, 0.20, 5, 0, 0.03)
+    p.update(hl=(-0.10, -0.33, 0.60), hr=(0.10, -0.36, 0.55), head=(-3, 0, 0), tilt=(5, 0, 0))
+    return p
+
+
+def chase(t):
+    """両手を前にのばして追いかける。"""
+    p = _step(t, 18, 0.36, 0.24, 16, 0, 0.11)
+    p.update(hl=(0.24, -0.62, 0.88 + 0.07 * S(t * 18)), hr=(-0.24, -0.62, 0.88 - 0.07 * S(t * 18)), head=(-12, 0, 7 * S(t * 9)))
+    return p
+
+
+def flee(t):
+    """両手を上げて逃げる。"""
+    p = _step(t, 21, 0.40, 0.26, 10, 0, 0.12)
+    p.update(hl=(0.40, -0.10, 1.12 + 0.06 * S(t * 21)), hr=(-0.40, -0.10, 1.12 - 0.06 * S(t * 21)), head=(-8, 0, 9 * S(t * 10)))
+    return p
+
+
+def tired(t):
+    """ひざに手をついて、肩で息をする。"""
+    b = S(t * 7)
+    return pose(tilt=(36 + 3 * b, 0, 0), head=(-20 + 5 * b, 0, 0), hl=(0.17, -0.21, 0.40), hr=(-0.17, -0.21, 0.40), squash=0.97 + 0.03 * b)
+
+
+def sing(t):
+    a = S(t * 2.6)
+    return pose(tilt=(-9, 6 * a, 0), head=(-10, 0, 8 * a), hl=(0.30, -0.34, 0.66), hr=(-0.60, -0.30, 1.00 + 0.06 * a), squash=1.04 + 0.03 * S(t * 30))
+
+
+def sneak(t):
+    """そろりそろりと歩く。"""
+    p = _step(t, 5.5, 0.17, 0.16, 12, 0, 0.05)
+    p.update(hl=(0.24, -0.34, 0.62), hr=(-0.24, -0.34, 0.62), head=(-4, 0, 16 * S(t * 2.7)))
+    return p
+
+
 def cower(t):
     """見上げて、手でかばう。"""
     w = S(t * 46)
@@ -230,7 +277,8 @@ def cower(t):
 
 MOVES = {f.__name__: f for f in (idle, talk, wave, point, shock, panic, cheer, jump, walk, run, dance, think, sad,
                                  stretch, shiver, sleep, slap, hug, fly, type, typefast, typemad, crossarms, shout, bow, blown,
-                                 offer, dogeza, crawl, lift, slam, surf, lounge, star, sit, cower)}
+                                 offer, dogeza, crawl, lift, slam, surf, lounge, star, sit, cower,
+                                 dodge, glide, chase, flee, tired, sing, sneak)}
 
 
 def mix(a, b, k):

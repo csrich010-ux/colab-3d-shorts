@@ -23,6 +23,7 @@ class Character:
     def __init__(self, name, spec, root):
         self.name, self.root = name, root
         self.move, self.since, self.face = "idle", 0.0, "normal"
+        self.late = spec.get("late", 0.0)       # 大勢がばらばらに動くように、時間をずらす
         self.last_pose, self.last_face = None, None
         self.flat, self.flat_from, self.flat_t, self.size = 1.0, 1.0, -9.0, root.scale.x
         skin = L.mat(L.COLORS.get(spec.get("skin", "skin"), spec.get("skin", "skin")), 0.5, coat=0.15)
@@ -207,7 +208,7 @@ class Character:
             L.add("brim", L.blob(0.30, 0.24, 0.022, 2.2), h, (0, -0.42, 0.155), (6, 0, 0), m)
 
     def pose_at(self, t):
-        p = moves.MOVES[self.move](max(0.0, t - self.since))
+        p = moves.MOVES[self.move](max(0.0, t - self.since) + self.late)
         if self.last_pose and t - self.since < 0.16:
             k = max(0.0, (t - self.since) / 0.16)
             p = moves.mix(self.last_pose, p, 1 - (1 - k) ** 2)

@@ -3,7 +3,7 @@ import glob
 import math
 import random
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 W, H = 1080, 1920
 # 映像を置く位置 (上端, 高さ)。safe は、アプリのボタンや説明文が重なる所を避ける。
@@ -52,24 +52,38 @@ def text_image(lines, size, fill, edge, width, weight="Black", gap=1.16):
     return im
 
 
-FX = ("lines", "dark", "flash", "punch", "shake", "red", "split", "gray", "rewind", "cold")
+FX = ("lines", "dark", "flash", "punch", "shake", "red", "split", "gray", "rewind", "cold", "holy")
 
 
 class Captions:
     def __init__(self, plan):
         self.plan, self.cache = plan, {}
+        self.combos = []
+        for a, b, n in plan.get("combos", []):
+            if self.combos and self.combos[-1][2] == n and a - self.combos[-1][1] < 0.01:
+                self.combos[-1][1] = b  # 同じ数字が続くときは出し直さない
+            else:
+                self.combos.append([a, b, n])
         self.top, self.height = LAYOUTS[plan["layout"]]
         lines = plan["title"]
         size = min(92, int(940 / max(len(s) for s in lines)))
         colors = (["#ffffff"] + [plan["accent"]] * len(lines))[:len(lines)]
         self.title = text_image(lines, size, colors, "#16161c", 11 if self.top == 0 else 0, gap=1.30)
 
-    def _sub(self, text):
-        if text not in self.cache:
+    def _sub(self, text, hot=False):
+        key = ("sub", text, hot)
+        if key not in self.cache:
             lines = wrap(text, 11)
             size = 84 if max(map(len, lines)) <= 9 else 76
-            self.cache[text] = text_image(lines, size, "#ffffff", "#16161c", 13)
-        return self.cache[text]
+            if hot:         # 目立たせるセリフ。赤で大きく、白いふち
+                size += 18
+                im = text_image(lines, size, "#ff2f22", "#ffffff", 13)
+                edge = text_image(lines, size, "#16161c", "#16161c", 21)
+                edge.paste(im, ((edge.width - im.width) // 2, (edge.height - im.height) // 2), im)
+                self.cache[key] = edge
+            else:
+                self.cache[key] = text_image(lines, size, "#ffffff", "#16161c", 13)
+        return self.cache[key]
 
     def _tag(self, text):
         key = "tag:" + text
@@ -101,6 +115,37 @@ class Captions:
             self.cache[key] = im
         return self.cache[key]
 
+    def _rays(self):
+        if "rays" not in self.cache:
+            w, h = W, self.height
+            im = Image.new("RGB", (w // 4, h // 4), "#000000")
+            d = ImageDraw.Draw(im)
+            for i in range(11):
+                a = math.radians(90 + (i - 5) * 13)
+                d.polygon([(w / 8, -40)] + [(w / 8 + 520 * math.cos(a + q), -40 + 520 * math.sin(a + q)) for q in (-0.055, 0.055)], fill="#8a7434")
+            soft = im.filter(ImageFilter.GaussianBlur(6)).resize((w, h), Image.BICUBIC)
+            self.cache["rays"] = ImageChops.add(soft, Image.new("RGB", (w, h), "#1a1408"))
+        return self.cache["rays"]
+
+    def _combo(self, page, t):
+        """ゲームのようなコンボの数字。"""
+        for a, b, n in self.combos:
+            if a <= t < b:
+                key = f"combo:{n}"
+                if key not in self.cache:
+                    f1, f2, word = font(210), font(80), self.plan.get("combo_word", "回避！")
+                    im = Image.new("RGBA", (1000, 310))
+                    d = ImageDraw.Draw(im)
+                    x = 30 + f1.getlength(str(n))
+                    hot = ["#7de3ff", "#7dffa0", "#ffe23d", "#ff9a2e", "#ff4b3e", "#ff4bd8"][min(5, n - 1)]
+                    d.text((26, 232), str(n), font=f1, fill=hot, anchor="ls", stroke_width=12, stroke_fill="#16161c")
+                    d.text((x + 16, 230), word, font=f2, fill="#ffffff", anchor="ls", stroke_width=9, stroke_fill="#16161c")
+                    self.cache[key] = im.crop((0, 0, int(x + 34 + f2.getlength(word)), 310)).rotate(-5, expand=True, resample=Image.BICUBIC)
+                im, age = self.cache[key], t - a
+                k = 1 + 0.6 * math.exp(-age * 15)
+                im = im.resize((int(im.width * k), int(im.height * k)), Image.BICUBIC)
+                page.paste(im, (24, self.top + 6), im)
+
     def _effects(self, im, t):
         for a, b, names in self.plan.get("fx", []):
             if not a <= t < b:
@@ -126,6 +171,8 @@ class Captions:
                 im = ImageEnhance.Color(im).enhance(0.12)
             if "cold" in names:
                 im = Image.blend(im, ImageChops.multiply(ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.45)).enhance(1.5), Image.new("RGB", im.size, "#b4ccff")), 0.75)
+            if "holy" in names:         # 天からの光
+                im = Image.blend(im, ImageChops.screen(im, self._rays()), min(1, age / 0.35) * (0.85 + 0.15 * math.sin(t * 5)))
             if "rewind" in names:       # 巻き戻し
                 im = ImageEnhance.Color(im).enhance(0.35)
                 rnd = random.Random(int(t * 24))
@@ -189,6 +236,7 @@ class Captions:
         page.paste(im, (int(cx - im.width / 2), int(cy - im.height / 2)), im)
 
     def draw(self, frame, t):
+        t += 1e-4  # つなぎ目のコマで前後の字幕が重ならないように
         page = Image.new("RGB", (W, H), "#000000")
         if frame.size != (W, self.height):
             frame = frame.resize((W, self.height), Image.LANCZOS)
@@ -196,9 +244,10 @@ class Captions:
         page.paste(self.title, ((W - self.title.width) // 2, (268 if self.top else 250) - self.title.height // 2), self.title)
         self._words(page, t)
         self._count(page, t)
-        for a, b, text in self.plan["subs"]:
+        self._combo(page, t)
+        for a, b, text, hot in self.plan["subs"]:
             if a <= t < b:
-                self._paste(page, self._sub(text), MIDDLE, 1450 if self.top else 1360, t - a)
+                self._paste(page, self._sub(text, hot), MIDDLE, 1450 if self.top else 1360, t - a)
         for a, b, text in self.plan["tags"]:
             if a <= t < b:
                 self._paste(page, self._tag(text), MIDDLE if self.top else W / 2, 520, t - a)

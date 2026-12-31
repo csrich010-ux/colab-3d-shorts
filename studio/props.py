@@ -109,6 +109,9 @@ class Prop:
             size = (0.18 + 0.75 * r3) * (0.3 + q) * max(0.0, 1 - max(0, a - 0.12) / ((0.5 + 0.8 * r1) * self.spec.get("life", 1))) if mv == "burst" else 0
             ob.location = ((0.9 + 2.6 * r1) * q * C(an), (0.7 + 1.8 * r1) * q * S(an), 0.25 + 1.3 * r3 * q + 0.35 * a)
             ob.scale = [max(0.001, size)] * 3
+        if self.parts.get("door"):
+            q = 1 - math.exp(-a * 15) * math.cos(a * 19)
+            self.parts["door"].rotation_euler.z = math.radians(118 * (q if mv == "open" else 0))
         for ob, at, i in self.parts.get("foam", []):
             ob.location = (at[0] + 0.05 * S(t * 9 + i), at[1], at[2] + 0.07 * S(t * 12 + i * 1.9))
         for r in self.parts.get("rotor", []):
@@ -408,6 +411,48 @@ def twinkle(p):
         p.add(L.blob(w, 0.05, h, 1.3), m=m)
 
 
+def bubble(p):
+    """飛んでくるセリフ。text が中の文字。"""
+    n = max(3, len(p.text))
+    w = 0.30 * n + 0.34
+    p.add(L.box(w, 0.16, 0.62, 0.14), (0, 0, 0), m=p.m("white", rough=0.35, coat=0.6))
+    p.add(L.box(w + 0.09, 0.10, 0.71, 0.17), (0, 0.05, 0), m=L.mat("#1b1b22", 0.4))
+    p.add(L.cyl(0.13, 0.34, 0.005), (w * 0.26, 0.0, -0.26), (180, -24, 0), p.m("white", rough=0.35, coat=0.6))
+    L.fit(p.text, w - 0.26, 0.34, L.mat("#d8231a", 0.4, glow=0.5), p.g, (0, -0.084, 0), depth=0.006)
+
+
+def locker(p):
+    """そうじ用具入れ。do に open を書くと開く。"""
+    m, dark = p.m("#7f97a5", rough=0.35, coat=0.3), L.mat("#2d3840", 0.7)
+    for x in (-0.55, 0.55):
+        p.add(L.box(0.05, 0.86, 2.1, 0.01), (x, 0, 1.05), m=m)
+    p.add(L.box(1.15, 0.05, 2.1, 0.01), (0, 0.42, 1.05), m=dark)
+    p.add(L.box(1.15, 0.90, 0.06, 0.015), (0, 0, 2.12), m=m)
+    p.add(L.box(1.10, 0.86, 0.05, 0.01), (0, 0, 0.03), m=dark)
+    h = L.empty("hinge", p.g, (0.55, -0.44, 0))
+    p.add(L.box(1.10, 0.045, 2.04, 0.015), (-0.55, 0, 1.06), m=m, parent=h)
+    for i in range(4):
+        p.add(L.box(0.50, 0.02, 0.035, 0.005), (-0.55, -0.025, 1.72 + i * 0.07), m=dark, parent=h)
+    p.add(L.box(0.06, 0.06, 0.22, 0.02), (-0.98, -0.04, 1.02), m=L.mat("gray", 0.3, metal=0.8), parent=h)
+    p.parts["door"] = h
+
+
+def shards(p):
+    """割れたガラス。do に burst を書く。"""
+    import random
+    rnd = random.Random(31)
+    for i in range(int(p.spec.get("level", 70))):
+        q = rnd.uniform(0.05, 0.24)
+        ob = p.add(L.box(q, 0.012, q * rnd.uniform(.5, 1.6), 0), m=L.mat(rnd.choice(["#dff4ff", "#a9dcf5", "#ffffff"]), 0.05, coat=1.0, glow=0.35))
+        p.parts.setdefault("chunks", []).append((ob, rnd.random(), rnd.random(), rnd.random()))
+
+
+def torch(p):
+    """懐中電灯。顔の下から照らす。"""
+    p.add(L.cyl(0.045, 0.20), (0, 0, 0), m=L.mat("#22222a", 0.4))
+    p.add(L.cyl(0.05, 0.07, 0.085), (0, 0, 0.19), m=L.mat("#fff3b0", 0.4, glow=9))
+
+
 def table(p):
     m = p.m("wood", rough=0.5, coat=0.2)
     p.add(L.cyl(0.30, 0.05), (0, 0, 0.50), m=m)
@@ -502,5 +547,5 @@ def car(p):
         p.add(L.blob(0.09, 0.03, 0.08), (x * 0.68, -1.03, 0.48), m=L.mat("#fff3c8", 0.3, glow=3))
 
 
-BUILD = {f.__name__: f for f in (hanko, bossdesk, chair, letter, confetti, blast, surfboard, wave, lounger, parasol, cocktail, floatring, twinkle, workdesk, papers, paperstorm, rings, alarm, propeller, bed, rocketbed, balloonbed, desk, table, laptop, phone, rocket, parcel, plant,
+BUILD = {f.__name__: f for f in (bubble, locker, shards, torch, hanko, bossdesk, chair, letter, confetti, blast, surfboard, wave, lounger, parasol, cocktail, floatring, twinkle, workdesk, papers, paperstorm, rings, alarm, propeller, bed, rocketbed, balloonbed, desk, table, laptop, phone, rocket, parcel, plant,
                                  lamp, mug, cup, sign, flag, star, car)}

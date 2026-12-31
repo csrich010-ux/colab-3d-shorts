@@ -1,0 +1,155 @@
+# 音に絵を合わせた例。大勢を出す many、場所を動かす go、コンボの combo を使っている
+title:
+  - 上司の「ちょっといい？」
+  - から逃げた末路
+accent: "#ff3b30"
+track: sound.m4a
+voice_track: voice.m4a
+
+cast:
+  tanaka: {hair: bowl, hair_color: "#3b2a22", outfit: suit, color: navy, pants: navy, trim: "#4aa3ff", shoes: black}
+  bucho: {hair: bald, hair_color: "#5a4a42", outfit: suit, color: brown, pants: brown, trim: red, shoes: black, wear: [mustache]}
+  shinjin: {hair: short, hair_color: "#6b4426", outfit: suit, color: "#5b7fb5", pants: "#5b7fb5", trim: yellow, shoes: brown}
+
+scenes:
+  # ---- つかみ: 部長の大群
+  - set: &michi {name: avenue, speed: 10}
+    put: &oni
+      tanaka: {at: [0, -1.2], do: flee}
+      mure: {as: bucho, many: 28, wide: 5, step: [1.05, 1.1], at: [0, 0.7], do: chase}
+      s1: &serifu {prop: bubble, text: ちょっといい？, at: [-1.45, 0.2, 2.25], turn: 10, size: 0.85, do: float}
+      s2: {<<: *serifu, at: [1.5, 1.0, 2.75], turn: -12}
+      s3: {<<: *serifu, at: [-0.5, 3.2, 3.3], turn: 4, size: 1.0}
+      s4: {<<: *serifu, at: [2.0, 4.6, 3.9], turn: -8, size: 1.1}
+    beats:
+      - {until: 0.68, who: [tanaka, mure], say: うわああああっ！, face: {tanaka: scream, mure: joy}, fx: [lines, shake], cam: {from: [0.35, -5.0, 0.7], from2: [0.25, -4.5, 0.7], look: [0, 0, 1.45], lens: 30}}
+      - {until: 1.36, who: [tanaka, mure], say: うわああああっ！, face: {tanaka: scream, mure: joy}, fx: [dark, shake], cam: {from: [0.75, -3.6, 0.8], from2: [0.45, -3.1, 0.95], look: [0.05, -0.7, 1.3], lens: 33}}
+      - {until: 2.98, who: tanaka, say: この一言に捕まったら…, freeze: true, face: {tanaka: scream, mure: joy}, fx: [flash, cold], cam: {from: [-2.6, -3.7, 0.9], from2: [2.5, -3.6, 2.5], look: [0, 0.4, 1.35], ease: both, lens: 28}}
+      - {until: 3.64, who: tanaka, say: 終わる。, freeze: true, face: {tanaka: scream}, fx: [cold, punch], cam: {from: [-1.0, -2.9, 2.0], from2: [-1.25, -1.9, 2.15], look: [-1.45, 0.2, 2.25], lens: 34}}
+      - {until: 3.9, freeze: true, fx: [rewind, shake], tag: "◀◀ 17:59", cam: {from: [-1.25, -1.9, 2.15], from2: [0.35, -5.0, 0.7], look: [0, 0, 1.45], lens: 30}}
+
+  # ---- 起: 定時まであと一分
+  - set: &kaisha {name: office, motto: 笑顔で残業}
+    put:
+      tanaka: {at: [-0.1, 0.35], do: sneak}
+      bucho: {at: [2.6, 0.5], turn: -14, do: idle}
+    beats:
+      - {until: 5.03, who: tanaka, say: あと一分で…, tag: "17:59", go: {tanaka: {to: [-0.1, -0.5, 0], sec: 1.9, ease: line}}, face: {tanaka: worried}, cam: {from: [0.2, -4.2, 1.1], from2: [0.1, -3.7, 1.1], look: [0, 0, 1.0], lens: 38}}
+      - {until: 5.81, who: tanaka, say: 定時…っ！, face: {tanaka: joy}, tag: "17:59", cam: {from: [0.1, -2.6, 1.15], from2: [0.0, -2.35, 1.15], look: [-0.08, -0.45, 1.12], lens: 40}}
+      - {until: 6.81, who: bucho, say: 田中くん。, hot: true, go: {bucho: {to: [0.52, 0.28, 0], sec: 0.5}}, do: {tanaka: idle}, face: {tanaka: shock, bucho: smug}, fx: gray, cam: {from: [0.15, -2.9, 1.2], from2: [0.18, -2.5, 1.2], look: [0.18, -0.2, 1.13], lens: 38}}
+      - {until: 7.71, who: bucho, say: ちょっといい？, hot: true, face: {bucho: happy, tanaka: scream}, fx: [dark, punch], cam: {from: [1.05, -1.7, 1.2], from2: [0.85, -1.0, 1.2], look: [0.48, 0.28, 1.17], lens: 37}}
+  - set: *kaisha
+    put:
+      tanaka: {at: [0, 0], turn: 78, do: idle}
+      bucho: {at: [1.75, 0.35], turn: -62, do: shout}
+      tama: {<<: *serifu, at: [2.9, -0.1, 1.42], turn: 0, size: 0.95, do: still}
+      ato: {<<: *serifu, at: [4.2, 0.35, 1.75], turn: 0, size: 0.7, do: still}
+      ato2: {<<: *serifu, at: [4.9, 0.1, 1.15], turn: 0, size: 0.6, do: still}
+    beats:
+      - {until: 8.83, who: tanaka, say: ぬおおおおっ！, do: {tanaka: dodge}, go: {tama: {to: [-3.0, -0.1, 1.30], sec: 1.1, ease: line}, ato: {to: [-1.9, 0.35, 1.7], sec: 1.1, ease: line}, ato2: {to: [-1.2, 0.1, 1.35], sec: 1.1, ease: line}}, face: {tanaka: scream, bucho: joy}, fx: [split], cam: {from: [1.5, -3.9, 0.75], from2: [-1.0, -3.6, 0.45], look: [0.25, 0, 0.98], ease: both, lens: 31}}
+
+  # ---- 承: どこへ行ってもいる
+  - set: *kaisha
+    put:
+      rokka: {prop: locker, at: [0.35, 0.3]}
+      bucho: {at: [0.35, 0.36, 0.05], do: wave}
+      tanaka: {at: [-2.4, -0.55], turn: 75, do: run}
+    beats:
+      - {until: 9.25, combo: 1, go: {tanaka: {to: [-0.85, -0.5, 0], sec: 0.36, ease: line}}, face: {tanaka: worried}, cam: {from: [-0.3, -4.0, 1.1], look: [-0.1, 0, 1.05], lens: 35}}
+      - {until: 9.62, who: bucho, say: ちょっといい！？, hot: true, combo: 1, do: {rokka: open, tanaka: shock}, go: {tanaka: {by: [0, 0, 0], sec: 0.1, turn: 40}}, face: {tanaka: scream, bucho: joy}, fx: [flash, punch, lines], cam: {from: [-0.3, -4.0, 1.1], from2: [-0.15, -3.3, 1.1], look: [-0.1, 0, 1.05], lens: 35}}
+      - {until: 10.36, who: bucho, say: ちょっといい！？, hot: true, face: {bucho: joy}, fx: [lines, shake], cam: {from: [0.1, -2.1, 1.1], from2: [0.25, -1.4, 1.12], look: [0.35, 0.3, 1.12], lens: 36}}
+      - {until: 10.45, do: {rokka: still}, fx: shake, cam: {from: [-0.3, -3.6, 1.1], look: [-0.1, 0, 1.05], lens: 35}}
+  - set: {name: inbox}
+    put:
+      tanaka: {at: [-0.42, 0], turn: 8, do: shiver}
+    beats:
+      - {until: 11.45, who: tanaka, say: ここなら…, combo: 2, face: {tanaka: worried}, cam: {from: [0.1, -3.0, 1.0], from2: [0.05, -2.6, 1.0], look: [0, 0, 0.92], lens: 38}}
+  - set: {name: inbox, under: 26}
+    put:
+      tanaka: {at: [-0.5, 0], turn: 10, do: shiver}
+      bucho: {at: [0.45, 0.02], turn: -16, do: hug}
+      akari: {prop: torch, at: [0.40, -0.42, 0.40]}
+    beats:
+      - {until: 12.26, who: bucho, say: ちょっと…いい？, hot: true, face: {tanaka: shock, bucho: smug}, fx: [punch], cam: {from: [0.05, -2.6, 1.0], from2: [0.30, -1.55, 1.02], look: [0.05, 0, 0.95], look2: [0.38, 0, 1.08], lens: 38}}
+      - {until: 12.65, who: tanaka, say: ひいいいっ！, do: {tanaka: panic}, face: {tanaka: scream, bucho: joy}, fx: [dark, shake], cam: {from: [-0.3, -1.7, 1.0], from2: [-0.4, -1.4, 1.02], look: [-0.4, 0, 1.08], lens: 36}}
+  - set: {name: street, speed: 0}
+    put:
+      tanaka: {at: [-0.9, 3.4, 2.2], do: star}
+      garasu: {prop: shards, at: [-0.5, 2.6, 1.7], size: 0.8}
+    beats:
+      - {until: 13.25, who: tanaka, combo: 3, slow: 0.75, do: {garasu: burst}, go: {tanaka: {to: [0.1, -0.9, 0], sec: 0.44, ease: in}}, face: {tanaka: scream}, fx: [flash, punch, lines], word: ガシャーン！, cam: {from: [0.5, -4.0, 0.5], from2: [0.4, -3.7, 0.6], look: [-0.3, 0.8, 1.6], look2: [0, 0, 1.2], lens: 33}}
+  - set: {name: street, speed: 11}
+    put:
+      tanaka: {at: [0.72, -0.35], turn: 52, do: flee}
+      bucho: {at: [-3.2, 0.25], turn: 40, do: glide}
+    beats:
+      - {until: 14.0, who: bucho, say: ちょっと、, hot: true, combo: 3, go: {bucho: {to: [-0.55, 0.15, 0], sec: 0.55}}, face: {tanaka: worried, bucho: smug}, cam: {from: [1.3, -4.4, 1.0], from2: [1.5, -4.0, 1.0], look: [0.05, 0, 1.0], lens: 34}}
+      - {until: 14.65, who: bucho, say: いい？, hot: true, face: {tanaka: scream, bucho: happy}, fx: [punch, lines], cam: {from: [1.7, -3.3, 1.1], from2: [1.5, -2.7, 1.12], look: [0.02, 0, 1.10], lens: 33}}
+  - set: {name: avenue, speed: 13}
+    put:
+      <<: *oni
+      isu: {prop: chair, rocket: true, at: [0, -1.2], do: gone}
+    beats:
+      - {until: 15.25, who: mure, say: ちょっといい！？, hot: true, combo: 4, face: {tanaka: scream, mure: joy}, fx: [lines, shake], cam: {from: [2.6, -4.6, 3.9], from2: [2.0, -4.4, 3.3], look: [0, 1.2, 0.8], lens: 30}}
+  - set: {name: avenue, speed: 3}
+    put:
+      isu: {prop: chair, rocket: true, at: [0, -1.2], do: launch}
+      tanaka: {in: isu, do: panic}
+      mure: {as: bucho, many: 26, wide: 5, step: [1.0, 0.95], at: [0, -0.5], do: chase}
+    beats:
+      - {until: 15.9, combo: 5, do: {isu: fly}, face: {tanaka: scream, mure: shock}, go: {isu: {by: [0, 0, 5.5], sec: 0.6, ease: in}}, fx: [flash, punch, shake], cam: {from: [0.6, -5.2, 0.4], look: [0, 0, 1.3], look2: [0, 0, 3.4], ease: in, lens: 27}}
+  - set: {name: clouds, speed: 12}
+    put:
+      isu: {prop: chair, rocket: true, at: [-0.62, 0, 0.35], turn: 12, do: shake}
+      tanaka: {in: isu, do: cheer}
+      bucho: {at: [0.85, 0.3, -4.0], turn: -16, do: sing}
+      kasa: {prop: parasol, hold: [bucho, r], at: [0, 0, -0.9], size: 0.62}
+    beats:
+      - {until: 16.97, who: tanaka, say: ここまで来ればぁ！, combo: 5, face: {tanaka: joy}, fx: lines, cam: {from: [-0.2, -4.4, 0.6], from2: [-0.4, -3.6, 0.8], look: [-0.5, 0, 1.45], lens: 34}}
+      - {until: 17.9, who: bucho, say: ちょっと、, hot: true, go: {bucho: {to: [0.78, 0.2, 0.55], sec: 0.75, ease: back}}, do: {tanaka: shock}, face: {tanaka: shock, bucho: happy}, fx: punch, cam: {from: [0.1, -4.9, 1.0], from2: [0.1, -4.5, 1.1], look: [0.1, 0, 1.5], lens: 34}}
+      - {until: 18.65, who: bucho, say: いいいい〜？, hot: true, face: {tanaka: scream, bucho: joy}, fx: holy, cam: {from: [0.6, -2.6, 1.4], from2: [0.75, -2.0, 1.55], look: [0.80, 0.2, 1.72], lens: 34}}
+      - {until: 19.3, who: bucho, say: いいいい〜？, hot: true, do: {tanaka: panic, isu: fly}, face: {tanaka: scream, bucho: joy}, fx: [split, shake, dark], cam: {from: [0.1, -4.2, 0.5], from2: [0.0, -3.6, 0.5], look: [0.05, 0, 1.5], lens: 32}}
+      - {until: 19.92, combo: 6, do: {isu: launch}, face: {tanaka: scream, bucho: shock}, fx: [flash, punch, shake], word: ドーン！, cam: {from: [0.1, -5.0, 0.2], look: [0, 0, 1.4], look2: [0, 0, 4.6], ease: in, lens: 30}}
+
+  # ---- 転: 月まで来れば
+  - set: moon
+    put: &tsuki
+      tanaka: {at: [0.3, -0.5], wear: helmet, do: tired}
+      bucho: {at: [-0.62, 1.7, -2.4], turn: 10, wear: [mustache, helmet], do: idle}
+      isu: {prop: chair, at: [1.5, 0.9, 0.12], turn: 60, do: still}
+    beats:
+      - {until: 20.85, who: tanaka, say: はあ…はあ…, face: {tanaka: worried}, cam: {from: [0.2, -8.0, 1.5], from2: [0.2, -7.2, 1.45], look: [0.1, 0, 1.4], lens: 40}}
+      - {until: 21.56, who: tanaka, say: もう、, face: {tanaka: worried}, cam: {from: [0.1, -4.2, 1.0], from2: [0.1, -4.1, 1.0], look: [0, 0, 0.95], lens: 36}}
+      - {until: 23.28, who: tanaka, say: 誰も…いない…, face: {tanaka: sad, bucho: smug}, go: {bucho: {to: [-0.62, 1.7, -0.55], sec: 1.5, ease: both}}, cam: {from: [0.1, -4.1, 1.0], from2: [0.0, -3.8, 1.0], look: [0, 0, 0.95], lens: 36}}
+      - {until: 23.74, do: {bucho: slap, tanaka: idle}, go: {bucho: {to: [-0.92, -0.45, 0], sec: 0, turn: 22}}, face: {tanaka: normal, bucho: smug}, word: コンコン, cam: {from: [-0.2, -3.2, 1.15], look: [-0.25, -0.4, 1.12], lens: 36}}
+      - {until: 25.68, who: bucho, say: ちょっと、いい？, hot: true, do: {bucho: hug}, face: {tanaka: shock, bucho: happy}, fx: gray, cam: {from: [-0.25, -3.0, 1.15], from2: [-0.7, -2.0, 1.18], look: [-0.25, -0.4, 1.12], look2: [-0.85, -0.45, 1.13], lens: 36}}
+      - {until: 27.68, who: tanaka, say: なんなんですかぁぁ！, do: {tanaka: panic}, face: {tanaka: scream}, fx: [dark, shake], cam: {from: [0.7, -2.7, 1.0], from2: [0.45, -2.1, 1.1], look: [0.3, -0.5, 1.12], lens: 35}}
+      - {until: 28.72, who: bucho, say: 今日はもう、, do: {tanaka: idle, bucho: hug}, face: {bucho: normal, tanaka: sad}, cam: {from: [-0.5, -2.7, 1.1], from2: [-0.6, -2.3, 1.12], look: [-0.85, -0.45, 1.12], lens: 38}}
+      - {until: 30.02, who: bucho, say: 帰っていいよ。, do: {bucho: wave}, face: {bucho: joy, tanaka: shock}, fx: [holy, punch], cam: {from: [-0.3, -3.6, 0.6], from2: [-0.3, -3.1, 0.7], look: [-0.3, -0.4, 1.15], lens: 35}}
+      - {until: 30.75, who: tanaka, say: え……？, face: {tanaka: shock}, fx: holy, cam: {from: [0.45, -2.3, 1.05], from2: [0.38, -2.0, 1.08], look: [0.3, -0.5, 1.12], lens: 37}}
+
+  # ---- 結: 逃げているうちに
+  - set: {name: moon, time: dawn}
+    put:
+      tanaka: {at: [0.62, -0.4], turn: -16, wear: helmet, do: idle}
+      bucho: {at: [-0.62, -0.4], turn: 16, wear: [mustache, helmet], do: idle}
+    beats:
+      - {until: 31.4, who: bucho, say: あ。, face: {tanaka: shock, bucho: normal}, fx: flash, cam: {from: [0, -6.4, 1.2], from2: [0, -5.8, 1.2], look: [0, 0, 1.35], lens: 40}}
+      - {until: 32.28, who: bucho, say: 朝だ。, face: {bucho: normal, tanaka: shock}, tag: 翌朝 8:59, cam: {from: [-0.3, -2.6, 1.12], from2: [-0.4, -2.3, 1.12], look: [-0.6, -0.4, 1.12], lens: 37}}
+      - {until: 33.24, who: bucho, say: おはよう！, do: {bucho: cheer, tanaka: sad}, face: {bucho: joy, tanaka: cold}, fx: [flash, punch, lines], tag: "9:00", cam: {from: [0.1, -4.0, 0.9], from2: [0.0, -3.4, 0.9], look: [0, -0.3, 1.15], lens: 34}}
+  - set: {name: office, motto: 笑顔で残業}
+    put:
+      desk: {prop: workdesk, at: [0.25, -0.35]}
+      tanaka: {in: desk, wear: helmet, do: type}
+      shinjin: {at: [-0.95, -0.35], turn: 35, do: talk}
+      zen: {as: bucho, many: 9, wide: 5, step: [0.86, 0.42], mess: 0.05, at: [0.0, 0.62, -1.9], do: idle}
+      mae: {as: bucho, many: 2, wide: 2, step: [2.05, 0], mess: 0, at: [0.05, -1.35, -1.9], do: idle}
+    beats:
+      - {until: 34.13, who: shinjin, say: 田中さん、, face: {tanaka: cold, shinjin: happy}, tag: "9:00", cam: {from: [-0.2, -4.3, 1.2], from2: [-0.2, -4.0, 1.2], look: [-0.15, 0, 1.0], lens: 36}}
+      - {until: 35.27, who: shinjin, say: ちょっといいですか？, face: {tanaka: cold, shinjin: joy}, cam: {from: [-0.5, -2.7, 1.12], from2: [-0.6, -2.4, 1.12], look: [-0.85, -0.3, 1.1], lens: 36}}
+      - {until: 35.83, do: {tanaka: idle}, face: {tanaka: shock}, fx: [gray, dark], cam: {from: [0.3, -1.9, 1.2], from2: [0.27, -1.3, 1.22], look: [0.25, 0.15, 1.2], lens: 36}}
+      - {until: 36.83, who: [shinjin, zen, mae], say: ちょっといい？, hot: true, go: {zen: {by: [0, 0, 1.93], sec: 0.26, ease: back}, mae: {by: [0, 0, 1.9], sec: 0.3, wait: 0.06, ease: back}}, do: {tanaka: shock}, face: {tanaka: scream, zen: joy, mae: joy, shinjin: joy}, fx: [flash, punch, red, lines], cam: {from: [0, -5.6, 1.75], from2: [0, -5.0, 1.7], look: [0, 0, 1.12], lens: 34}}
+  - set: *michi
+    put: *oni
+    beats:
+      - {until: 37.73, who: [tanaka, mure], say: いやああああっ！, face: {tanaka: scream, mure: joy}, fx: [lines, shake], cam: {from: [2.4, -4.4, 2.6], from2: [0.35, -5.0, 0.7], look: [0, 0, 1.45], ease: both, lens: 30}}

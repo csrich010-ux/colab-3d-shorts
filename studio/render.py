@@ -99,13 +99,29 @@ class Stage:
         cam.lens, cam.sensor_width, cam.sensor_fit = 58, 36, "HORIZONTAL"
         self.cam = L.add("cam", cam)
         scene.camera = self.cam
-        self.faces, self.clock = {}, {}
+        self.faces, self.clock, self.trips = {}, {}, {}
 
-    def tick(self, dt, freeze, awake):
-        """時間を進める。freeze のあいだは awake に書いた物だけが動く。"""
+    def tick(self, dt, rate, awake):
+        """時間を進める。rate は速さ (0 で止まる)。awake に書いた物はいつもの速さで動く。"""
         for name in [None, *self.things]:
-            if not freeze or name in awake:
-                self.clock[name] = self.clock.get(name, 0.0) + dt
+            self.clock[name] = self.clock.get(name, 0.0) + dt * (1 if name in awake else rate)
+
+    def go(self, name, g):
+        """立っている場所を変える。to は行き先、by は今の場所からの差。"""
+        o = self.things[name].root
+        a = o.location.copy()
+        b = Vector(g["to"]) if "to" in g else a + Vector(g.get("by", (0, 0, 0)))
+        r = o.rotation_euler.z
+        self.trips[name] = (a, b, r, math.radians(g["turn"]) if "turn" in g else r, self.clock[name] + g.get("wait", 0), g.get("sec", 0.3), g.get("ease", "out"))
+
+    def walk(self):
+        for name, (a, b, r0, r1, t0, sec, ease) in self.trips.items():
+            k = 1.0 if sec <= 0 else min(1.0, max(0.0, (self.clock[name] - t0) / sec))
+            e = {"out": 1 - (1 - k) ** 3, "in": k ** 2.4, "line": k, "both": k * k * (3 - 2 * k),
+                 "back": 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2}[ease]
+            o = self.things[name].root
+            o.location = a + (b - a) * e
+            o.rotation_euler.z = r0 + (r1 - r0) * e
 
     def film(self, c, t, k):
         """カメラの場所を数字で決める。from / look が始め、from2 / look2 が終わり。"""
@@ -190,18 +206,21 @@ def main():
             t = (f - spec["f0"]) / fps
             i = max(j for j, b in enumerate(spec["beats"]) if b["f0"] <= f)
             beat = spec["beats"][i]
-            stage.tick(1 / fps if f > spec["f0"] else 0.0, beat.get("freeze"), beat.get("awake", ()))
+            stage.tick(1 / fps if f > spec["f0"] else 0.0, 0 if beat.get("freeze") else beat.get("slow", 1), beat.get("awake", ()))
             if f == beat["f0"]:
                 for name, move in beat["do"].items():
                     stage.things[name].act(move, stage.clock[name])
+                for name, g in beat.get("go", {}).items():
+                    stage.go(name, g)
                 for name, flat in beat.get("flat", {}).items():
                     stage.things[name].press(flat, stage.clock[name])
                 stage.faces.update(beat["face"])
             if f not in frames:
                 continue
+            stage.walk()
             for name, th in stage.things.items():
                 if isinstance(th, Character):
-                    m = beat["mouth"][f - beat["f0"]] if beat.get("who") == name else 0.0
+                    m = beat["mouth"][f - beat["f0"]] if name in beat["who"] else 0.0
                     th.update(stage.clock[name], stage.faces.get(name, "normal"), m)
                 else:
                     th.update(stage.clock[name])

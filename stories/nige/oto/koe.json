@@ -1,0 +1,288 @@
+[
+ {
+  "name": "tanaka",
+  "seed": 3,
+  "text": "[terrified, screaming]<forceful>うわあああああっ!</forceful>[long pause][tense, low, serious]この一言に捕まったら……終わる。[long pause]<whisper>[nervous, excited]あと一分で、定時……!</whisper>[long pause][startled gasp]はっ![long pause][straining, shouting]<forceful>ぬおおおおっ!</forceful>[long pause]<whisper>[relieved]ここなら……。</whisper>[long pause][terrified, shrieking]<forceful>ひいいいっ!</forceful>[long pause][triumphant, shouting]<forceful>ここまで来ればあ!</forceful>",
+  "style_caption": "命がけの鬼ごっこの主人公。ささやき、叫び、息切れを大げさに演じ分けるコメディアニメの演技。",
+  "ref": [
+   "tanaka",
+   3.5,
+   12
+  ]
+ },
+ {
+  "name": "tanaka_naku",
+  "seed": 1,
+  "text": "[panting, exhausted]はあ……はあ……もう、誰も……いない……。[long pause][sobbing, giving up]もう……なんなんですかあ……![long pause][stunned, breathy]え……?[long pause][stunned, hollow]……朝。[long pause][horrified, screaming]<forceful>いやああああああっ!</forceful>",
+  "style_caption": "走り疲れて息も絶え絶え。最後は泣きそうになり、そのあと絶望して絶叫する。",
+  "ref": [
+   "tanaka",
+   3.5,
+   12
+  ]
+ },
+ {
+  "name": "tanaka_tsuki",
+  "seed": 3,
+  "text": "[panting, exhausted]はあ……はあ……もう、誰も……いない……。[long pause][sobbing, giving up]もう……なんなんですかあ……![long pause][stunned, breathy]え……?[long pause][stunned, hollow]……朝。[long pause][horrified, screaming]<forceful>いやああああああっ!</forceful>",
+  "style_caption": "走り疲れて息も絶え絶え。最後は泣きそうになり、そのあと絶望して絶叫する。",
+  "ref": [
+   "tanaka",
+   3.5,
+   12
+  ]
+ },
+ {
+  "name": "tanaka_owari",
+  "seed": 6,
+  "text": "[panting, exhausted]はあ……はあ……もう、誰も……いない……。[long pause][sobbing, giving up]もう……なんなんですかあ……![long pause][stunned, breathy]え……?[long pause][stunned, hollow]……朝。[long pause][horrified, screaming]<forceful>いやああああああっ!</forceful>",
+  "style_caption": "走り疲れて息も絶え絶え。最後は泣きそうになり、そのあと絶望して絶叫する。",
+  "ref": [
+   "tanaka",
+   3.5,
+   12
+  ]
+ },
+ {
+  "name": "bucho_yasashii",
+  "seed": 2,
+  "text": "[gentle, friendly]田中くん。[long pause][gentle, slightly creepy]ちょっといい?[long pause][cheerful, loud]<forceful>ちょっといい!?</forceful>[long pause]<whisper>[creepy, very close]ちょっと……いい?</whisper>[long pause][jogging, slightly breathless]ちょっと、いい?[long pause][singing like an opera singer, theatrical]<slow>ちょっと、いいいい〜?</slow>[long pause][soft, very gentle]ちょっと、いい?",
+  "style_caption": "同じ「ちょっといい」を、やさしく、不気味に、元気に、ささやいて、走りながら、オペラ歌手のように歌って、と一回ごとに全く違う言い方で演じる。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho",
+  "seed": 3,
+  "text": "[gentle, friendly]田中くん。[long pause][gentle, slightly creepy]ちょっといい?[long pause][cheerful, loud]<forceful>ちょっといい!?</forceful>[long pause]<whisper>[creepy, very close]ちょっと……いい?</whisper>[long pause][jogging, slightly breathless]ちょっと、いい?[long pause][singing like an opera singer, theatrical]<slow>ちょっと、いいいい〜?</slow>[long pause][soft, very gentle]ちょっと、いい?",
+  "style_caption": "同じ「ちょっといい」を、やさしく、不気味に、元気に、ささやいて、走りながら、オペラ歌手のように歌って、と一回ごとに全く違う言い方で演じる。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho_opera",
+  "seed": 7,
+  "text": "[gentle, friendly]田中くん。[long pause][gentle, slightly creepy]ちょっといい?[long pause][cheerful, loud]<forceful>ちょっといい!?</forceful>[long pause]<whisper>[creepy, very close]ちょっと……いい?</whisper>[long pause][jogging, slightly breathless]ちょっと、いい?[long pause][singing like an opera singer, theatrical]<slow>ちょっと、いいいい〜?</slow>[long pause][soft, very gentle]ちょっと、いい?",
+  "style_caption": "同じ「ちょっといい」を、やさしく、不気味に、元気に、ささやいて、走りながら、オペラ歌手のように歌って、と一回ごとに全く違う言い方で演じる。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho_hako",
+  "seed": 8,
+  "text": "[gentle, friendly]田中くん。[long pause][gentle, slightly creepy]ちょっといい?[long pause][cheerful, loud]<forceful>ちょっといい!?</forceful>[long pause]<whisper>[creepy, very close]ちょっと……いい?</whisper>[long pause][jogging, slightly breathless]ちょっと、いい?[long pause][singing like an opera singer, theatrical]<slow>ちょっと、いいいい〜?</slow>[long pause][soft, very gentle]ちょっと、いい?",
+  "style_caption": "同じ「ちょっといい」を、やさしく、不気味に、元気に、ささやいて、走りながら、オペラ歌手のように歌って、と一回ごとに全く違う言い方で演じる。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho_kaette",
+  "seed": 4,
+  "text": "[warm, gentle]今日はもう、帰っていいよ。[long pause][noticing something, casual]あ。[brief pause]朝だ。[long pause][bright, cheerful]<forceful>おはよう!</forceful>",
+  "style_caption": "とても優しく、あたたかい声。最後だけ、にこやかで残酷なほど明るい。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho_ohayo",
+  "seed": 5,
+  "text": "[warm, gentle]今日はもう、帰っていいよ。[long pause][noticing something, casual]あ。[brief pause]朝だ。[long pause][bright, cheerful]<forceful>おはよう!</forceful>",
+  "style_caption": "とても優しく、あたたかい声。最後だけ、にこやかで残酷なほど明るい。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho_asa",
+  "seed": 8,
+  "text": "[warm, gentle]今日はもう、帰っていいよ。[long pause][noticing something, casual]あ。[brief pause]朝だ。[long pause][bright, cheerful]<forceful>おはよう!</forceful>",
+  "style_caption": "とても優しく、あたたかい声。最後だけ、にこやかで残酷なほど明るい。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_01",
+  "seed": 1,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_02",
+  "seed": 2,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_03",
+  "seed": 3,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_04",
+  "seed": 4,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_05",
+  "seed": 5,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_06",
+  "seed": 6,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_07",
+  "seed": 7,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_08",
+  "seed": 8,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_09",
+  "seed": 9,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_10",
+  "seed": 10,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_11",
+  "seed": 11,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_12",
+  "seed": 12,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_13",
+  "seed": 13,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "mure_14",
+  "seed": 14,
+  "text": "[shouting, chasing]<forceful>ちょっといい!?</forceful>[long pause][yelling from far away]<forceful>ちょっといいー!?</forceful>[long pause][urgent, loud]ちょっといい!?",
+  "style_caption": "大勢で追いかけながら、大声で呼び止める。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "shinjin",
+  "seed": 1,
+  "text": "[polite, cheerful]田中さん、ちょっといいですか?",
+  "style_caption": "明るく礼儀正しい新入社員。",
+  "ref": [
+   "shinjin",
+   0,
+   4
+  ]
+ }
+]

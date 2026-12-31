@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -37,10 +38,44 @@ def listed(v):
     return [] if v is None else v if isinstance(v, list) else [v]
 
 
+def spread(story):
+    """as: で同じ人を別の名前で出し、many: で大勢に増やす。beats では、まとめた名前で全員を動かせる。"""
+    cast = story.setdefault("cast", {})
+    for sc in story["scenes"]:
+        put, crowd = {}, {}
+        for name, item in (sc.get("put") or {}).items():
+            item = dict(item or {})
+            who = item.pop("as", None)
+            n = item.pop("many", 0)
+            if who and not n:
+                cast[name] = cast[who]
+            if not n:
+                put[name] = item
+                continue
+            rnd = random.Random(name)
+            wide, (dx, dy), mess = item.pop("wide", 5), item.pop("step", [1.0, 1.0]), item.pop("mess", 0.25)
+            x, y, *z = item.get("at", [0, 0])
+            crowd[name] = [f"{name}{i}" for i in range(n)]
+            for i, one in enumerate(crowd[name]):
+                cast[one] = {**cast[who], "late": rnd.uniform(0, 3)}
+                row, col = divmod(i, wide)
+                at = [x + (col - (wide - 1) / 2 + 0.5 * (row % 2)) * dx + rnd.uniform(-mess, mess), y + row * dy + rnd.uniform(-mess, mess), *z]
+                put[one] = {**item, "at": at}
+        sc["put"] = put
+        for b in sc["beats"]:
+            for key in ("do", "face", "flat", "go"):
+                if b.get(key):
+                    b[key] = {one: v for name, v in b[key].items() for one in crowd.get(name, [name])}
+            for key in ("who", "awake"):
+                if b.get(key):
+                    b[key] = [one for name in listed(b[key]) for one in crowd.get(name, [name])]
+
+
 def build(story, fps, talk=True, here=Path(".")):
     """台本を読んで、いつ何が起きるかを決める。"""
+    spread(story)
     cast, scenes, voices = story.get("cast", {}), [], []
-    plan = {"subs": [], "tags": [], "words": [], "counts": [], "fx": [], "sfx": [], "music": [], "cast": cast, "fps": fps,
+    plan = {"subs": [], "tags": [], "words": [], "counts": [], "combos": [], "combo_word": story.get("combo_word", "回避！"), "fx": [], "sfx": [], "music": [], "cast": cast, "fps": fps,
             "title": listed(story["title"]), "accent": story.get("accent", "#ffd84a"), "layout": story.get("layout", "safe")}
     check(plan["layout"] in captions.LAYOUTS, f"layout は {' / '.join(captions.LAYOUTS)} のどれかです")
     track = voice_track = None
@@ -57,13 +92,13 @@ def build(story, fps, talk=True, here=Path(".")):
             where = f"scenes の{n}番目、beats の{m}番目"
             t = f / fps
             do, face = dict(b.get("do") or {}), dict(b.get("face") or {})
-            for name in list(do) + list(face):
+            for name in [*do, *face, *(b.get("go") or {}), *(b.get("flat") or {})]:
                 check(name in put, f"{where}: 「{name}」が put にありません")
             for name, move in do.items():
                 check(name not in cast or move in moves.MOVES, f"{where}: 動き「{move}」はありません ({', '.join(moves.MOVES)})")
             for name, look in face.items():
                 check(look in moves.FACES, f"{where}: 表情「{look}」はありません ({', '.join(moves.FACES)})")
-            who, wav = b.get("who"), None
+            who, wav = (b.get("who") or [None])[0], None
             if track is not None:
                 sec = b["until"] - t if "until" in b else b.get("sec", 1.0)
             elif b.get("wav"):
@@ -86,11 +121,13 @@ def build(story, fps, talk=True, here=Path(".")):
             if wav is not None and track is None:
                 voices.append((t + 0.04, wav))
             if b.get("say") or b.get("text"):
-                plan["subs"].append((t, t + sec, b.get("text", b.get("say"))))
+                plan["subs"].append((t, t + sec, b.get("text", b.get("say")), bool(b.get("hot"))))
             if b.get("tag"):
                 plan["tags"].append((t, t + sec, str(b["tag"])))
             if b.get("word"):
                 plan["words"].append((t, t + sec, str(b["word"])))
+            if b.get("combo"):
+                plan["combos"].append((t, t + sec, b["combo"]))
             if b.get("count"):
                 plan["counts"].append((t, t + sec, b["count"]))
             if b.get("fx"):
@@ -102,7 +139,7 @@ def build(story, fps, talk=True, here=Path(".")):
                 check(sound.has(name), f"{where}: 効果音「{name}」はありません ({', '.join(sound.SFX)})")
                 plan["sfx"].append((t + float(late or 0), name))
             shot = b.get("camera", shot)
-            out["beats"].append({"f0": f, "f1": f + k, "do": do, "face": face, "who": who, "camera": shot, "cam": b.get("cam"), "flat": b.get("flat") or {},
+            out["beats"].append({"f0": f, "f1": f + k, "do": do, "face": face, "who": b.get("who") or [], "go": b.get("go") or {}, "slow": b.get("slow", 1), "camera": shot, "cam": b.get("cam"), "flat": b.get("flat") or {},
                                  "freeze": bool(b.get("freeze")), "awake": listed(b.get("awake")),
                                  "mouth": voice.mouth(wav, k, fps) if wav is not None else [0.0] * k})
             f += k

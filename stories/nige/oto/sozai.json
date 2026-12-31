@@ -1,0 +1,122 @@
+{
+ "garasu.flac": [
+  "SSE_Library_GLASS",
+  "CRASH & DEBRIS/GLASCrsh_Large pane of glass breaks; dull; sweetener_CS_USC.flac"
+ ],
+ "bakuhatsu.flac": [
+  "SSE_Library_EXPLOSIONS",
+  "REAL/EXPLReal_Large explosion with debris_CS_USC.flac"
+ ],
+ "bakuhatsu_kaze.flac": [
+  "SSE_Library_EXPLOSIONS",
+  "REAL/EXPLReal_Heavy sharp explosion with reverb_CS_USC.flac"
+ ],
+ "rocket.flac": [
+  "SSE_Library_AIRCRAFT",
+  "ROCKET/AERORckt_Small rocket launch_CS_USC.flac"
+ ],
+ "taoreru.flac": [
+  "SSE_Library_FIGHT",
+  "BODYFALL/FGHTBf_Body hit and crash_CS_USC.flac"
+ ],
+ "rokka.flac": [
+  "SSE_Library_DOORS",
+  "METAL/DOORMetl_Elevator doors or large metal cabinet; latches_CS_USC.flac"
+ ],
+ "kaze_kiru.flac": [
+  "SSE_Library_SWOOSHES",
+  "WHOOSH/WHSH_Scifi swish by_CS_USC.flac"
+ ],
+ "kaze.flac": [
+  "SSE_Library_WIND",
+  "TONAL/WINDTonl_Eerie wind; strong whistling; very tonal_CS_USC.flac"
+ ],
+ "tori.flac": [
+  "SSE_Library_BIRDS",
+  "MISC/BIRDMisc-WINGS_Birds lightly flying and chirping_CS_USC.flac"
+ ],
+ "chime.flac": [
+  "SSE_Library_BELLS",
+  "DOORBELL/BELLDoor_Door bell; door chime (Columbia Pictures)_CHS_USC.flac"
+ ],
+ "gigigi.flac": [
+  "SSE_Library_CARTOON",
+  "MACHINE/TOONMach_Goofy ratchet sound from Warner Brothers;_CS_USC.flac"
+ ],
+ "office.flac": [
+  "SSE_Library_AMBIENCE",
+  "OFFICE/AMBOffc_Movement in indoor space; office or waiting_CS_USC.flac"
+ ],
+ "timemachine.flac": [
+  "SSE_Library_SCIFI",
+  "RETRO/SCIRetro_Classic spaceship time machine in_CS_USC.flac"
+ ],
+ "tokei.flac": [
+  "SSE_Library_CLOCKS",
+  "TICK/CLOCKTick_Bomb timing device; mechanical timer_CS_USC.flac"
+ ],
+ "combo.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "quoin shard.mp3"
+ ],
+ "shun.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "disappear.mp3"
+ ],
+ "sukashi.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "fox brush-miss.mp3"
+ ],
+ "jaan.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "secret location-collision.mp3"
+ ],
+ "batan.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "door-close.mp3"
+ ],
+ "kachi.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "camera shutter.mp3"
+ ],
+ "chakuchi.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "dust trap smack down.mp3"
+ ],
+ "gasshou.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "success-choir.mp3"
+ ],
+ "konkon.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "knock.mp3"
+ ],
+ "kirakira.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "powder-effect extreme.mp3"
+ ],
+ "asa.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "new day.mp3"
+ ],
+ "fanfare.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "success-trophy recieved.mp3"
+ ],
+ "oni.mp3": [
+  "freepd",
+  "misc/Uberpunch.mp3"
+ ],
+ "teiji.mp3": [
+  "freepd",
+  "scoring/City Run.mp3"
+ ],
+ "nigeru.mp3": [
+  "freepd",
+  "comedy/Rush.mp3"
+ ],
+ "sora.mp3": [
+  "freepd",
+  "epic/Epic Boss Battle.mp3"
+ ]
+}

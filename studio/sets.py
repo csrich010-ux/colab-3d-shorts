@@ -95,7 +95,7 @@ def office(o):
             put(L.box(0.70, 0.02, 0.40, 0.01), (x, 1.265, z), color="#a7b8c0", rough=0.5)
             put(L.box(0.16, 0.03, 0.03, 0.01), (x, 1.25, z), color="gray", metal=0.6, rough=0.3)
     put(L.box(0.95, 0.04, 0.34, 0.01), (1.05, 1.66, 2.55), color="#f4efe2", rough=0.8)
-    L.label(o.get("motto", "整理整頓"), 0.15, L.mat("#c22a20", 0.6), None, (1.05, 1.63, 2.55), depth=0.004)
+    L.fit(o.get("motto", "整理整頓"), 0.84, 0.24, L.mat("#c22a20", 0.6), None, (1.05, 1.63, 2.55), depth=0.004)
     sky("#dbe9f5" if day else "#3a4670", strength=0.45 if day else 0.3)
     light("AREA", (-1.8, -2.6, 3.8), (0, 0.2, 0.9), 135 if day else 95, "#fff6e8", 1.6)
     light("AREA", (2.6, -2.0, 2.8), (0, 0.2, 0.9), 45 if day else 30, "#ffe2c0" if day else "#ff9a6a", 2.0)
@@ -149,6 +149,59 @@ def bossroom(o):
     light("AREA", (-2.2, -3.0, 4.6), (0, 0.2, 0.9), 210, "#fff0d6", 1.7)
     light("AREA", (2.8, -2.6, 3.0), (0, 0.2, 0.9), 70, "#dfe6ff", 2.0)
     light("AREA", (0.3, 1.9, 4.6), (0, 0.6, 0.9), 45, "#ffdca8", 1.2)
+
+
+def avenue(o):
+    """奥へまっすぐのびる大通り。speed で手前から奥へ流れる。time: sunset / day / night。"""
+    rnd, speed, when = random.Random(11), o.get("speed", 0), o.get("time", "sunset")
+    put(L.box(9, 120, 0.1, 0), (0, 40, -0.05), color="#5a5f6e", rough=0.85)
+    movers = []
+    for s in (-1, 1):
+        put(L.box(3, 120, 0.2, 0.02), (s * 5.4, 40, 0.03), color="#b9ae9e", rough=0.9)
+        for i in range(15):
+            h, col = rnd.uniform(4, 10), rnd.choice(["#d9806b", "#e6b566", "#7fb0a4", "#8496cf", "#b886ab", "#d9c9ae"])
+            g = L.empty("house", None, (s * 7.2, i * 4 - 6, 0))
+            put(L.box(3, 3.6, h, 0.04), (0, 0, h / 2), color=col, rough=0.8, parent=g)
+            for z in range(int(h // 1.3)):
+                for y in (-1.0, 0.0, 1.0):
+                    lit = rnd.random() < 0.55
+                    put(L.box(0.06, 0.62, 0.72, 0.02), (-s * 1.50, y, 1.0 + z * 1.25), color="#ffd98a" if lit else "#4e6079", glow=1.3 if lit and when != "day" else 0, rough=0.2, parent=g)
+            movers.append((g, i * 4 - 6, 60))
+    for i in range(30):
+        g = L.empty("dash", None, (0, i * 2 - 6, 0.0))
+        put(L.box(0.16, 1.0, 0.012, 0.002), color="white", rough=0.8, parent=g)
+        movers.append((g, i * 2 - 6, 60))
+    if when == "sunset":
+        put(L.blob(5.5, 1, 5.5, cuts=20), (0, 110, 7), color="#ffe08a", glow=3.0)
+        sky("#ff9a5c", "#5b3f8f", 0.9)
+        light("AREA", (0.6, -6.5, 3.6), (0, 2, 0.8), 520, "#ffd9b8", 3.0)
+        light("SUN", (1, 6, 3), (0, 0, 0), 2.4, "#ff9a55")
+    elif when == "night":
+        sky("#1a2350", "#070a1c", 0.8)
+        light("AREA", (0.6, -6.5, 3.6), (0, 2, 0.8), 420, "#dfe4ff", 3.0)
+        light("SUN", (-3, 5, 4), (0, 0, 0), 1.2, "#8fa8ff")
+    else:
+        sky("#a9defc", "#3f97ee", 0.9)
+        light("SUN", (-3, -6, 5), (0, 0, 0), 3.4, "#fff0d0")
+
+    def update(t):
+        for g, y, span in movers:
+            g.location.y = (y + 6 + speed * t) % span - 6
+    return update
+
+
+def inbox(o):
+    """段ボール箱の中。"""
+    c = "#a87545"
+    put(L.box(2.5, 1.5, 0.05, 0), (0, 0, -0.02), color=c, rough=0.95)
+    put(L.box(2.5, 0.05, 2.0, 0), (0, 0.72, 0.9), color=c, rough=0.95)
+    for s in (-1, 1):
+        put(L.box(0.05, 1.6, 2.0, 0), (s * 1.18, 0, 0.9), color=c, rough=0.95)
+    put(L.box(0.70, 0.03, 0.20, 0.09), (0, 0.69, 1.45), color="#fff0c0", glow=5)
+    put(L.box(0.10, 0.02, 1.9, 0), (0, 0.69, 0.55), color="#d9b98a", rough=0.5)
+    sky("#241810", strength=0.35)
+    light("AREA", (0.0, -2.6, 2.2), (0, 0, 0.8), 34, "#ffdcae", 1.2)
+    light("AREA", (0.5, -0.9, 0.25), (0.45, 0, 1.1), o.get("under", 0) + 0.01, "#fff2c0", 0.25)
 
 
 def beach(o):
@@ -275,7 +328,13 @@ def moon(o):
         a, b = rnd.uniform(0.25, 2.9), rnd.uniform(0.02, 1.3)
         r = rnd.choice([0.03, 0.04, 0.07])
         put(L.blob(r, r, r, cuts=2), (30 * C(b) * C(a), 30 * C(b) * S(a), 30 * S(b) - 1), color="#ffffff", glow=6)
-    sky("#070a1c", strength=1.0)
+    if o.get("time") == "dawn":        # 地平線から朝日
+        put(L.blob(2.9, 0.4, 2.9, cuts=20), (0.2, 27, 2.2), color="#ffdf80", glow=3.2)
+        sky("#ffb27a", "#1c2a5c", 0.8)
+        light("SUN", (-3, 7, 3), (0, 0, 0), 2.6, "#ffb060", angle=3)
+        light("AREA", (-1.5, -4.5, 3.0), (0, 0.2, 0.9), 210, "#ffe3bd", 2.5)
+    else:
+        sky("#070a1c", strength=1.0)
     light("SUN", (-5, -5, 5), (0, 0, 0), 3.6, "#fff6e6", angle=2)
     light("AREA", (1.6, -4.5, 2.6), (0, 0.2, 0.9), 150, "#c9d6ff", 2.5)
     light("AREA", (-1.0, 3.0, 3.5), (0, 0.2, 1.0), 60, "#a9c4ff", 1.5)
@@ -295,4 +354,4 @@ def studio(o):
     light("AREA", (2.8, -2.0, 2.6), (0, 0, 0.9), 70, "#dfe8ff", 2.0)
 
 
-SETS = {f.__name__: f for f in (bossroom, beach, bedroom, office, kitchen, street, clouds, moon, studio)}
+SETS = {f.__name__: f for f in (bossroom, beach, avenue, inbox, bedroom, office, kitchen, street, clouds, moon, studio)}

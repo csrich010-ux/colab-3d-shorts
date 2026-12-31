@@ -37,12 +37,16 @@ def listed(v):
     return [] if v is None else v if isinstance(v, list) else [v]
 
 
-def build(story, fps, talk=True):
+def build(story, fps, talk=True, here=Path(".")):
     """台本を読んで、いつ何が起きるかを決める。"""
     cast, scenes, voices = story.get("cast", {}), [], []
     plan = {"subs": [], "tags": [], "words": [], "counts": [], "fx": [], "sfx": [], "music": [], "cast": cast, "fps": fps,
             "title": listed(story["title"]), "accent": story.get("accent", "#ffd84a"), "layout": story.get("layout", "safe")}
     check(plan["layout"] in captions.LAYOUTS, f"layout は {' / '.join(captions.LAYOUTS)} のどれかです")
+    track = voice_track = None
+    if story.get("track"):       # できあがった音に絵を合わせる。カットの長さは until (秒) で書く
+        track = sound.read(here / story["track"])
+        voice_track = sound.read(here / story.get("voice_track", story["track"]))
     f, mood = 0, story.get("music", "cozy")
     for n, sc in enumerate(story["scenes"], 1):
         put = sc.get("put") or {}
@@ -60,7 +64,9 @@ def build(story, fps, talk=True):
             for name, look in face.items():
                 check(look in moves.FACES, f"{where}: 表情「{look}」はありません ({', '.join(moves.FACES)})")
             who, wav = b.get("who"), None
-            if b.get("wav"):
+            if track is not None:
+                sec = b["until"] - t if "until" in b else b.get("sec", 1.0)
+            elif b.get("wav"):
                 wav = voice.load(b["wav"])
                 sec = len(wav) / voice.RATE + b.get("pause", 0.12)
             elif b.get("say"):
@@ -74,7 +80,10 @@ def build(story, fps, talk=True):
             sec = max(sec, b.get("sec", 0))
             k = max(2, round(sec * fps))
             sec = k / fps
-            if wav is not None:
+            if track is not None and who:
+                i = int(t * voice.RATE)
+                wav = voice_track[i:i + int(sec * voice.RATE)]
+            if wav is not None and track is None:
                 voices.append((t + 0.04, wav))
             if b.get("say") or b.get("text"):
                 plan["subs"].append((t, t + sec, b.get("text", b.get("say"))))
@@ -93,7 +102,8 @@ def build(story, fps, talk=True):
                 check(sound.has(name), f"{where}: 効果音「{name}」はありません ({', '.join(sound.SFX)})")
                 plan["sfx"].append((t + float(late or 0), name))
             shot = b.get("camera", shot)
-            out["beats"].append({"f0": f, "f1": f + k, "do": do, "face": face, "who": who, "camera": shot,
+            out["beats"].append({"f0": f, "f1": f + k, "do": do, "face": face, "who": who, "camera": shot, "cam": b.get("cam"), "flat": b.get("flat") or {},
+                                 "freeze": bool(b.get("freeze")), "awake": listed(b.get("awake")),
                                  "mouth": voice.mouth(wav, k, fps) if wav is not None else [0.0] * k})
             f += k
         out["f1"] = f
@@ -104,6 +114,9 @@ def build(story, fps, talk=True):
             plan["music"].append((t0, t1, mood))
         scenes.append(out)
     plan.update(scenes=scenes, frames=f, seconds=f / fps)
+    if track is not None:
+        track = np.pad(track, (0, max(0, int(plan["seconds"] * sound.RATE) - len(track))))[:int(plan["seconds"] * sound.RATE)]
+        plan["track"], voices = True, track
     return plan, voices
 
 
@@ -131,6 +144,7 @@ def main():
     ap.add_argument("--fps", type=int)
     ap.add_argument("--samples", type=int)
     ap.add_argument("--no-voice", action="store_true")
+    ap.add_argument("--at", type=float, nargs="+", help="この秒の静止画だけ (--preview と一緒に使う)")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
     began = time.time()
@@ -139,7 +153,7 @@ def main():
     small = a.preview or a.draft
     fps = a.fps or (12 if small else 24)
     print("1/4 台本と声")
-    plan, voices = build(story, fps, not a.no_voice and story.get("talk", True))
+    plan, voices = build(story, fps, not a.no_voice and story.get("talk", True), Path(a.story).parent)
     w = 540 if small else 1080
     plan.update(w=w, h=w * captions.LAYOUTS[plan["layout"]][1] // captions.W, samples=a.samples or (16 if small else 40))
     print(f"  {plan['seconds']:.1f}秒 / {plan['frames']}コマ")
@@ -159,6 +173,8 @@ def main():
         print("2/4 静止画")
         beats = [b for s in plan["scenes"] for b in s["beats"]]
         picks = [b["f0"] + (b["f1"] - b["f0"]) * 6 // 10 for b in beats]
+        if a.at:
+            picks = [min(plan["frames"] - 1, round(s * fps)) for s in a.at]
         blender(plan, folder, picks)
         cols = 6
         sheet = Image.new("RGB", (cols * 270, -(-len(picks) // cols) * 480))
@@ -173,7 +189,7 @@ def main():
     print("2/4 レンダリング")
     blender(plan, folder)
     print("3/4 音")
-    sf.write(folder / "sound.wav", sound.mix(plan, voices), sound.RATE)
+    sf.write(folder / "sound.wav", voices if plan.get("track") else sound.mix(plan, voices), sound.RATE)
     print("4/4 字幕と書き出し")
     dst = Path(a.out or f"out/{name}{'_draft' if a.draft else ''}.mp4")
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{captions.W}x{captions.H}",

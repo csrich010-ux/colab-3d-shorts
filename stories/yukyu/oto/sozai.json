@@ -1,0 +1,114 @@
+{
+ "rakka.flac": [
+  "SSE_Library_EXPLOSIONS",
+  "DESIGNED/EXPLDsgn_Bomb whine and explosion_CHS_USC.flac"
+ ],
+ "bakuhatsu.flac": [
+  "SSE_Library_EXPLOSIONS",
+  "REAL/EXPLReal_Large explosion with debris_CS_USC.flac"
+ ],
+ "houkai.flac": [
+  "SSE_Library_DESTRUCTION",
+  "COLLAPSE/DESTRClpse_Wooden building collapses quickly_CS_USC.flac"
+ ],
+ "tetsu.flac": [
+  "SSE_Library_METAL",
+  "CRASH & DEBRIS/METLCrsh_Large hard metal crash; optical_CS_USC.flac"
+ ],
+ "tobira.flac": [
+  "SSE_Library_WOOD",
+  "IMPACT/WOODImpt_Battering ram bangs against heavy door_CS_USC.flac"
+ ],
+ "kizuchi.flac": [
+  "SSE_Library_TOOLS",
+  "HAND/TOOLHand_Gavel pounding short & long_CS_USC.flac"
+ ],
+ "office.flac": [
+  "SSE_Library_AMBIENCE",
+  "OFFICE/AMBOffc_Movement in indoor space; office or waiting_CS_USC.flac"
+ ],
+ "timemachine.flac": [
+  "SSE_Library_SCIFI",
+  "RETRO/SCIRetro_Classic spaceship time machine in_CS_USC.flac"
+ ],
+ "mahou.flac": [
+  "SSE_Library_MAGIC",
+  "SHIMMER/MAGShim_Genie appearing from and returning to a bottle_CS_USC.flac"
+ ],
+ "tokei.flac": [
+  "SSE_Library_CLOCKS",
+  "TICK/CLOCKTick_Bomb timing device; mechanical timer_CS_USC.flac"
+ ],
+ "nami.flac": [
+  "SSE_Library_WATER",
+  "SURF/WATRSurf_Close up surf_CS_USC.flac"
+ ],
+ "kansei.flac": [
+  "SSE_Library_CROWDS",
+  "CHEERING/CRWDCheer_Small group men cheering; encouraging_CS_USC.flac"
+ ],
+ "pon.flac": [
+  "SSE_Library_CARTOON",
+  "POP/TOONPop_Comedy cartoon cork pop_CS_USC.flac"
+ ],
+ "bane.flac": [
+  "SSE_Library_CARTOON",
+  "BOING/TOONBoing_Large spring snaps with a twang_CS_USC.flac"
+ ],
+ "rocket.flac": [
+  "SSE_Library_AIRCRAFT",
+  "ROCKET/AERORckt_Small rocket launch_CS_USC.flac"
+ ],
+ "shun.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "disappear.mp3"
+ ],
+ "hanabi.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "fireworks.mp3"
+ ],
+ "gunya.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "plant squish.mp3"
+ ],
+ "gucha.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "squish grapes.mp3"
+ ],
+ "hakken.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "puzzle reveal.mp3"
+ ],
+ "kira.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "quoin shard-4.mp3"
+ ],
+ "kirari.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "quoin shard-5.mp3"
+ ],
+ "gasshou.mp3": [
+  "glitch-mmo-sfx-tiny-speck",
+  "success-choir.mp3"
+ ],
+ "comic.mp3": [
+  "freepd",
+  "comedy/Comic Game Loop - Mischief.mp3"
+ ],
+ "drama.mp3": [
+  "freepd",
+  "scoring/The Drama.mp3"
+ ],
+ "umi.mp3": [
+  "freepd",
+  "upbeat/Funshine.mp3"
+ ],
+ "shinobi.mp3": [
+  "freepd",
+  "comedy/Night in the Castle.mp3"
+ ],
+ "nigero.mp3": [
+  "freepd",
+  "upbeat/Bar Brawl.mp3"
+ ]
+}

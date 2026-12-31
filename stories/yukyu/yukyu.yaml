@@ -1,0 +1,157 @@
+# 音を先に作り、そこに絵を合わせた例。カットの終わりを until (秒) で書いている
+title:
+  - ブラック企業で
+  - 有給を1秒だけ取れた末路
+accent: "#ff3b30"
+track: sound.m4a            # できあがった音
+voice_track: voice.m4a      # 声だけ。口の動きに使う
+
+cast:
+  tanaka: {hair: bowl, hair_color: "#3b2a22", outfit: suit, color: navy, pants: navy, trim: "#4aa3ff", shoes: black}
+  bucho: {hair: bald, hair_color: "#5a4a42", outfit: suit, color: brown, pants: brown, trim: red, shoes: black, wear: [mustache]}
+  shinjin: {hair: short, hair_color: "#6b4426", outfit: suit, color: "#5b7fb5", pants: "#5b7fb5", trim: yellow, shoes: brown}
+
+scenes:
+  # ---- つかみ: ビルのようなハンコが落ちてくる
+  - set: &hook {name: bossroom, motto: 年中無休, fill: 230}
+    put: &crush
+      tanaka: {at: [0, 0], do: cower}
+      hanko: {prop: hanko, style: giant, text: 却下, size: 3.5, at: [0, 0.1], from: 8, to: 1.66, time: 1.04}
+      kami: {prop: paperstorm, level: 34, do: storm}
+    beats:
+      - {until: 0.54, who: tanaka, say: うわああああっ！, do: {hanko: fall}, face: {tanaka: scream}, fx: [dark, shake], cam: {from: [0.15, -2.3, 0.3], look: [0, 0.3, 3.4], look2: [0, 0.2, 2.6], lens: 21}}
+      - {until: 1.12, who: tanaka, say: うわああああっ！, face: {tanaka: scream}, fx: [lines, shake], cam: {from: [0.5, -2.5, 0.75], from2: [0.3, -2.0, 0.8], look: [0, 0, 1.45], lens: 29}}
+      - {until: 2.95, who: tanaka, say: 有給を出しただけなのに…, freeze: true, face: {tanaka: scream}, fx: [flash, cold], cam: {from: [-2.1, -2.5, 0.55], from2: [1.9, -2.7, 0.25], look: [0, -0.1, 1.42], look2: [0, -0.1, 1.45], lens: 30}}
+      - {until: 3.24, freeze: true, face: {tanaka: scream}, fx: [rewind, shake], tag: ◀◀ 3分前, cam: {from: [1.9, -2.7, 0.25], from2: [0.3, -5.2, 1.0], look: [0, -0.1, 1.55], lens: 25}}
+
+  # ---- 起: 三年ぶりの有給
+  - set: &room {name: bossroom, motto: 年中無休, fill: 95}
+    put:
+      chair: &chair {prop: chair, at: [0.95, 0.75], turn: -40}
+      bucho: {in: chair, do: crossarms}
+      desk: &desk {prop: bossdesk, text: 部長, at: [0.47, 0.18], turn: -40}
+      tanaka: {at: [-0.74, -0.22], turn: 42, do: offer}
+      todoke: {prop: letter, text: 有給届, hold: [tanaka, r], at: [0.13, -0.08, 0.05]}
+      ki: {prop: hanko, style: wood, text: 却下, size: 0.36, at: [-0.74, -0.22], from: 4.0, to: 1.47, press: 1.10, time: 0.62, do: gone}
+      tetsu: {prop: hanko, style: steel, text: 却下, size: 1.0, at: [-0.74, -0.22], from: 9, to: 1.10, press: 0.56, time: 0.69, do: gone}
+      hokori: {prop: blast, level: 14, smoke: 22, life: 0.55, at: [-0.74, -0.1], size: 0.6}
+    beats:
+      - {until: 4.76, who: tanaka, say: 部長…三年ぶりの、, face: {tanaka: worried, bucho: smug}, tag: 3分前, cam: {from: [-0.1, -4.6, 1.35], from2: [-0.1, -4.0, 1.3], look: [0.02, 0.2, 1.0], lens: 42}}
+      - {until: 5.57, who: tanaka, say: 有給です！, face: {tanaka: worried}, cam: {from: [0.7, -2.2, 1.05], from2: [0.55, -1.9, 1.1], look: [-0.62, -0.3, 1.0], lens: 40}}
+      - {until: 6.0, who: bucho, say: 却下。, do: {ki: fall, bucho: lift}, face: {bucho: cold}, cam: {from: [-0.2, -1.6, 1.4], from2: [0.0, -1.3, 1.4], look: [0.92, 0.7, 1.32], lens: 42}}
+      - {until: 6.19, who: bucho, say: 却下。, face: {tanaka: shock}, cam: {from: [0.6, -2.6, 1.0], look: [-0.7, -0.2, 1.25], lens: 38}}
+      - {until: 6.61, face: {tanaka: sad}, flat: {tanaka: 0.74}, fx: [punch, dark], word: ドン！, cam: {from: [0.6, -2.6, 1.0], from2: [0.55, -2.4, 1.0], look: [-0.7, -0.2, 1.0], lens: 38}}
+      # ---- 承: たのむほど、ハンコが大きくなる
+      - {until: 7.45, who: tanaka, say: お願いしますっ！, do: {ki: rise, tanaka: dogeza, todoke: gone, bucho: crossarms}, flat: {tanaka: 1}, face: {tanaka: scream}, fx: punch, cam: {from: [0.75, -2.5, 0.5], from2: [0.6, -2.2, 0.5], look: [-0.62, -0.25, 0.72], lens: 36}}
+      - {until: 7.92, who: bucho, say: 却下！, do: {tetsu: fall, bucho: lift}, face: {bucho: angry}, fx: [punch, dark], cam: {from: [-0.1, -1.4, 1.1], from2: [0.2, -0.8, 1.2], look: [0.92, 0.7, 1.36], lens: 38}}
+      - {until: 8.15, who: bucho, say: 却下！, face: {tanaka: scream}, cam: {from: [0.4, -3.2, 0.55], look: [-0.62, 0, 1.25], lens: 30}}
+      - {until: 8.6, face: {tanaka: sad}, do: {hokori: burst}, flat: {tanaka: 0.40}, fx: [flash, punch, shake], word: ガシャーン！, cam: {from: [0.4, -3.2, 0.55], look: [-0.62, 0, 0.95], lens: 30, shake: 0.12}}
+      - {until: 9.85, who: tanaka, say: なんとかぁ…！, do: {tetsu: rise, tanaka: crawl}, face: {tanaka: worried}, cam: {from: [0.2, -2.2, 0.55], from2: [0.0, -1.75, 0.45], look: [-0.68, -0.25, 0.45], lens: 38}}
+      - {until: 10.64, who: tanaka, say: まだですっ！！, do: {tanaka: shout}, flat: {tanaka: 1.06}, face: {tanaka: angry}, fx: [lines, punch], cam: {from: [0.45, -2.3, 0.5], from2: [0.05, -1.5, 0.75], look: [-0.68, -0.22, 1.05], lens: 34}}
+      - {until: 11.62, who: bucho, say: 却っ下ァァァ！！, do: {bucho: shout}, face: {bucho: scream}, fx: [red, dark, shake], cam: {from: [0.05, -1.0, 0.95], from2: [0.42, -0.25, 1.15], look: [0.93, 0.72, 1.38], lens: 32}}
+  - set: *hook
+    put:
+      tanaka: {at: [0, 0], do: cower}
+      hanko: {prop: hanko, style: giant, text: 却下, size: 3.5, at: [0, 0.1], from: 8.5, to: 0.9, time: 1.17}
+      kami: {prop: paperstorm, level: 34, do: storm}
+    beats:
+      - {until: 12.28, who: bucho, say: 却っ下ァァァ！！, do: {hanko: fall}, face: {tanaka: scream}, fx: [red, dark, shake], cam: {from: [0.15, -2.3, 0.3], look: [0, 0.3, 3.4], look2: [0, 0.2, 2.6], lens: 21}}
+      - {until: 12.78, who: bucho, say: 却っ下ァァァ！！, face: {tanaka: scream}, fx: [red, lines, shake], cam: {from: [0.5, -2.5, 0.75], from2: [0.3, -2.0, 0.8], look: [0, 0, 1.45], lens: 29}}
+  - set: &ruin {name: bossroom, broken: true}
+    put:
+      hanko: {prop: hanko, style: giant, text: 却下, size: 3.0, at: [0, 0.4, -0.1], turn: 7}
+      bakuhatsu: {prop: blast, level: 70, at: [0, -0.4], size: 1.5}
+      kami: {prop: paperstorm, level: 16, do: rain}
+    beats:
+      - {until: 13.55, do: {bakuhatsu: burst}, fx: [flash, punch, shake], word: ドゴォォン！, cam: {from: [0.8, -9.5, 1.6], from2: [0.6, -9.0, 1.6], look: [0, 0, 2.0], lens: 38, shake: 0.35}}
+      - {until: 14.52, tag: シーン…, cam: {from: [0.6, -9.0, 1.6], from2: [0.4, -8.2, 1.4], look: [0, 0, 1.9], lens: 38}}
+
+  # ---- 転: 急にやさしい。でも1秒
+  - set: *ruin
+    put:
+      chair: *chair
+      bucho: {in: chair, do: sit}
+      desk: *desk
+      todoke: {prop: letter, text: 有給届, atop: desk, at: [-0.28, -0.04, 0.712], flat: true, turn: 6}
+      shonin: {prop: letter, text: 有給届, seal: 承認, atop: desk, at: [-0.28, -0.04, 0.714], flat: true, turn: 6, do: gone}
+      kin: {prop: hanko, style: gold, text: 承認, size: 0.2, atop: desk, at: [-0.23, -0.15, 0], from: 1.5, to: 0.725, time: 0.21, do: gone}
+      tanaka: {at: [-0.74, -0.22], turn: 42, do: sad, hair: spiky, hair_color: "#4a3a34"}
+      kamifubuki: {prop: confetti, at: [-0.5, -0.1, 0.2], do: gone}
+    beats:
+      - {until: 15.25, who: bucho, say: いいよ。, do: {bucho: hug}, face: {bucho: joy, tanaka: sad}, cam: {from: [-0.1, -1.7, 1.35], from2: [0.05, -1.3, 1.35], look: [0.92, 0.7, 1.30], lens: 40}}
+      - {until: 15.9, who: bucho, say: 承認。, face: {bucho: happy}, cam: {from: [-0.1, -1.4, 1.30], from2: [0.0, -1.2, 1.30], look: [0.72, 0.5, 1.12], lens: 38}}
+      - {until: 16.26, do: {kin: fall}, fx: punch, cam: {from: [0.42, -1.05, 1.75], from2: [0.40, -0.95, 1.65], look: [0.26, 0.03, 0.80], lens: 38}}
+      - {until: 16.5, do: {kin: rise, shonin: still, todoke: gone}, fx: flash, cam: {from: [0.40, -0.95, 1.65], from2: [0.38, -0.80, 1.50], look: [0.24, 0.03, 0.74], lens: 42}}
+      - {until: 16.9, who: tanaka, say: え…？, do: {tanaka: idle}, face: {tanaka: shock}, cam: {from: [0.35, -1.7, 1.15], from2: [0.25, -1.5, 1.15], look: [-0.7, -0.25, 1.12], lens: 40}}
+      - {until: 18.38, who: tanaka, say: やったーーーっ！！, do: {tanaka: star, kamifubuki: party}, face: {tanaka: joy, bucho: happy}, fx: [flash, punch, lines], cam: {from: [0.1, -4.2, 0.7], from2: [-0.1, -3.5, 0.7], look: [-0.25, 0, 1.45], lens: 32}}
+      - {until: 18.55, freeze: true, do: {kamifubuki: rain}, face: {tanaka: joy}, fx: gray, cam: {from: [-0.1, -3.5, 0.7], look: [-0.25, 0, 1.45], lens: 32}}
+      - {until: 19.62, who: bucho, say: 一秒な。, do: {bucho: point, tanaka: idle}, face: {bucho: smug, tanaka: shock}, fx: dark, cam: {from: [-0.05, -1.3, 1.25], from2: [0.35, -0.45, 1.32], look: [0.93, 0.72, 1.36], lens: 38}}
+      - {until: 20.17, who: tanaka, say: は？, face: {tanaka: shock}, fx: [gray], cam: {from: [0.0, -1.5, 1.15], from2: [-0.1, -1.3, 1.15], look: [-0.72, -0.25, 1.12], lens: 40}}
+      - {until: 21.68, who: tanaka, say: 一秒あれば…, do: {tanaka: crossarms}, freeze: true, awake: tanaka, face: {tanaka: smug}, fx: [flash, cold], count: {label: 残り, from: 1.0, to: 0.62, unit: 秒, digits: 2, color: "#7de3ff"}, cam: {from: [-2.2, -3.2, 0.9], from2: [1.2, -3.4, 1.3], look: [-0.2, 0.1, 1.15], lens: 34}}
+      - {until: 22.5, who: tanaka, say: 十分だ。, freeze: true, awake: tanaka, face: {tanaka: smug}, fx: cold, count: {label: 残り, from: 0.62, to: 0.5, unit: 秒, digits: 2, color: "#7de3ff"}, cam: {from: [0.25, -1.9, 1.05], from2: [-0.25, -1.1, 1.12], look: [-0.72, -0.25, 1.13], lens: 38}}
+
+  - set: {name: beach, sea: true}
+    put: &umi
+      nami: {prop: wave, at: [0, 0.4], do: still}
+      ita: {prop: surfboard, at: [0, -0.3, 0.25], turn: 14, do: float}
+      tanaka: &natsu {in: ita, outfit: shirt, color: "#ff6b57", trim: yellow, pants: "#2a9fd6", shoes: tan, hair: spiky, hair_color: "#4a3a34", wear: [sunglasses, lei], do: surf}
+    beats:
+      - {until: 23.45, who: tanaka, say: ひゃっほーう！, face: {tanaka: joy}, fx: [flash, punch], count: {label: 残り, from: 0.5, to: 0.33, unit: 秒, digits: 2, color: "#7de3ff"}, cam: {from: [-1.6, -4.0, 0.5], from2: [0.9, -3.6, 0.7], look: [0, 0, 1.05], lens: 33, roll: -7}}
+  - set: beach
+    put:
+      isu: {prop: lounger, at: [0.05, 0], turn: 28, color: "#ffb42e"}
+      tanaka: {<<: *natsu, in: isu, do: lounge}
+      kasa: {prop: parasol, at: [0.85, 0.95], turn: 10}
+      nomi: {prop: cocktail, hold: [tanaka, r], at: [0, -0.03, 0.06], size: 1.3}
+    beats:
+      - {until: 24.2, who: tanaka, say: さいっこうだーっ！, face: {tanaka: joy}, fx: punch, count: {label: 残り, from: 0.33, to: 0.17, unit: 秒, digits: 2, color: "#7de3ff"}, cam: {from: [-0.9, -3.4, 1.5], from2: [-0.7, -3.0, 1.45], look: [0.05, 0, 0.92], lens: 35}}
+  - set: beach
+    put:
+      tanaka: {<<: *natsu, in: null, at: [0, 0], do: star}
+      kani: {prop: floatring, at: [0.95, -0.5, 0.35], turn: 20}
+      kasa: {prop: parasol, at: [-1.15, 1.2]}
+      hana: {prop: confetti, level: 60, do: party}
+    beats:
+      - {until: 25.27, who: tanaka, say: さいっこうだーっ！, do: {hana: party}, face: {tanaka: joy}, fx: [punch, lines], count: {label: 残り, from: 0.17, to: 0.0, unit: 秒, digits: 2, color: "#ff4b3e"}, cam: {from: [0.5, -4.0, 0.35], from2: [-0.3, -3.3, 0.35], look: [0, 0, 1.4], lens: 31}}
+
+  # ---- 結: ハンコの使い道
+  - set: *ruin
+    put:
+      chair: {<<: *chair, rocket: true}
+      bucho: {in: chair, do: sit}
+      desk: *desk
+      tanaka: {<<: *natsu, in: null, at: [-0.74, -0.22], turn: 42, skin: "#d79c69", do: idle}
+      ukiwa: {prop: floatring, at: [-0.74, -0.22, 0.42], turn: 30, size: 0.95}
+      kin: {prop: hanko, style: gold, text: 承認, size: 0.17, hold: [tanaka, r], at: [0, -0.02, 0.05], do: gone}
+      kamifubuki: {prop: confetti, level: 60, at: [-0.5, -0.1, 0.2], do: party}
+      taishoku: {prop: letter, text: 退職届, seal: 承認, hold: [bucho, r], at: [0.13, -0.10, 0.24], do: gone}
+    beats:
+      - {until: 26.76, who: bucho, say: 楽しかったか？, face: {bucho: smug, tanaka: happy}, fx: flash, cam: {from: [-0.1, -4.6, 1.35], from2: [-0.1, -4.0, 1.3], look: [0.02, 0.2, 1.0], lens: 42}}
+      - {until: 27.2, who: tanaka, say: はい！, face: {tanaka: joy}, cam: {from: [0.35, -1.9, 1.1], from2: [0.3, -1.75, 1.1], look: [-0.7, -0.25, 1.08], lens: 38}}
+      - {until: 28.95, who: tanaka, say: ハンコ、お借りしました。, do: {tanaka: wave, kin: pop}, face: {tanaka: smug}, cam: {from: [0.35, -2.3, 1.1], from2: [0.15, -1.9, 1.12], look: [-0.76, -0.25, 1.08], lens: 36}}
+      - {until: 29.6, who: bucho, say: ん？, do: {bucho: offer, taishoku: still}, face: {bucho: normal}, cam: {from: [-0.1, -1.7, 1.45], from2: [0.0, -1.4, 1.45], look: [0.86, 0.6, 1.18], lens: 38}}
+      - {until: 30.3, freeze: true, fx: punch, cam: {from: [0.0, -0.75, 1.30], from2: [0.08, -0.62, 1.25], look: [0.58, 0.20, 1.13], lens: 42}}
+      - {until: 30.64, who: bucho, say: 俺の、, do: {bucho: shock, taishoku: gone}, face: {bucho: shock}, fx: [dark, punch], cam: {from: [-0.05, -1.3, 1.25], from2: [0.2, -0.8, 1.28], look: [0.93, 0.72, 1.38], lens: 38}}
+      - {until: 32.02, who: bucho, say: 退職届ぇぇ！？, do: {bucho: panic}, face: {bucho: scream}, fx: [split, dark, shake], cam: {from: [0.1, -1.0, 1.0], from2: [0.45, -0.2, 1.2], look: [0.93, 0.72, 1.38], lens: 32}}
+      - {until: 32.85, who: bucho, say: うわああああぁぁ…, do: {chair: launch, bucho: blown, tanaka: wave}, face: {bucho: scream, tanaka: joy}, fx: [flash, shake], cam: {from: [-0.3, -5.2, 0.4], from2: [-0.3, -5.6, 0.35], look: [0.3, 0.2, 1.5], look2: [0.6, 0.6, 4.4], ease: in, lens: 30, shake: 0.12}}
+  - set: {name: clouds, speed: 0.5}
+    put:
+      chair: {prop: chair, rocket: true, at: [-0.4, 0, 0.5]}
+      bucho: {in: chair, do: blown}
+      hoshi: {prop: twinkle, at: [0.62, 0, 2.05], do: gone}
+    beats:
+      - {until: 33.62, who: bucho, say: うわああああぁぁ…, do: {chair: away}, face: {bucho: scream}, cam: {from: [0, -3.6, 1.0], from2: [0, -5, 1.2], look: [0, 0, 1.4], ease: out, lens: 42}}
+      - {until: 33.98, do: {hoshi: pop}, fx: punch, word: キラッ, cam: {from: [0, -5, 1.2], from2: [0.1, -4.8, 1.3], look: [0, 0, 1.4], lens: 42}}
+
+  # ---- くり返し: 今度はあいつが
+  - set: *room
+    put:
+      chair: *chair
+      tanaka: {in: chair, do: crossarms, hair: spiky, wear: sunglasses}
+      desk: *desk
+      shinjin: {at: [-0.74, -0.22], turn: 42, do: offer}
+      todoke: {prop: letter, text: 有給届, hold: [shinjin, r], at: [0.13, -0.08, 0.05]}
+    beats:
+      - {until: 34.55, who: shinjin, say: あのぉ…, face: {shinjin: worried, tanaka: cold}, cam: {from: [0.8, -2.1, 1.05], from2: [0.72, -2.0, 1.06], look: [-0.62, -0.3, 1.0], lens: 40}}
+      - {until: 36.28, who: shinjin, say: 有給、いただけますか？, face: {shinjin: happy, tanaka: cold}, cam: {from: [0.72, -2.0, 1.06], from2: [0.5, -1.75, 1.1], look: [-0.62, -0.3, 1.02], lens: 40}}
+      - {until: 37.16, who: tanaka, say: ……却下。, do: {tanaka: crossarms}, face: {tanaka: cold}, fx: [dark], cam: {from: [-0.05, -1.6, 1.15], from2: [0.45, -0.3, 1.3], look: [0.93, 0.72, 1.36], lens: 38}}

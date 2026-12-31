@@ -15,7 +15,7 @@ from props import Prop
 from sets import SETS
 
 # in: で入る場所
-SEATS = {"bed": (0, 0.46, 0.33), "workdesk": (0, 0.52, 0.06)}
+SEATS = {"bed": (0, 0.46, 0.33), "workdesk": (0, 0.52, 0.06), "chair": (0, -0.02, 0.17), "lounger": (0, -0.10, 0.22), "surfboard": (0, 0, 0.09)}
 SHOTS = {"face": 1.05, "close": 1.45, "medium": 2.1, "wide": 3.3, "far": 4.5}
 
 
@@ -78,11 +78,13 @@ class Stage:
             x, y, *z = item.get("at", [0, 0])
             loc = (x, y, z[0] if z else 0)
             parent = None
-            if "in" in item:
+            if item.get("in"):
                 parent = self.things[item["in"]].g
                 loc = SEATS.get(self.things[item["in"]].kind, SEATS["bed"])
             elif "atop" in item:
                 parent = self.things[item["atop"]].g
+            elif "hold" in item:        # hold: [だれ, l か r]。at は手から見た位置
+                parent = self.things[item["hold"][0]].limbs[item["hold"][1]][1]
             root = L.empty(name, parent, loc, (0, 0, item.get("turn", 0)))
             k = item.get("size", 1)
             root.scale = (k, k, k)
@@ -97,7 +99,26 @@ class Stage:
         cam.lens, cam.sensor_width, cam.sensor_fit = 58, 36, "HORIZONTAL"
         self.cam = L.add("cam", cam)
         scene.camera = self.cam
-        self.faces = {}
+        self.faces, self.clock = {}, {}
+
+    def tick(self, dt, freeze, awake):
+        """時間を進める。freeze のあいだは awake に書いた物だけが動く。"""
+        for name in [None, *self.things]:
+            if not freeze or name in awake:
+                self.clock[name] = self.clock.get(name, 0.0) + dt
+
+    def film(self, c, t, k):
+        """カメラの場所を数字で決める。from / look が始め、from2 / look2 が終わり。"""
+        e = {"out": 1 - (1 - k) ** 3, "in": k ** 3, "both": k * k * (3 - 2 * k)}.get(c.get("ease"), k)
+        a, b = Vector(c["from"]), Vector(c.get("from2", c["from"]))
+        u, v = Vector(c["look"]), Vector(c.get("look2", c["look"]))
+        pos, to = a.lerp(b, e), u.lerp(v, e)
+        q = c.get("shake", 0) * math.exp(-3 * k)
+        pos += Vector((q * math.sin(t * 57), 0, q * math.sin(t * 71)))
+        self.cam.data.lens = c.get("lens", 35)
+        self.cam.data.dof.use_dof = False
+        self.cam.location = pos
+        self.cam.rotation_euler = ((to - pos).to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), math.radians(c.get("roll", 0)))).to_euler()
 
     def centre(self, name):
         th = self.things[name]
@@ -108,6 +129,7 @@ class Stage:
     def aim(self, shot, t, k, tall):
         """shot は 'close ken push' のように、大きさ・写す相手・カメラの動きを並べたもの。"""
         words = shot.split()
+        self.cam.data.lens = 58
         size = next((w for w in words if w in SHOTS), "medium")
         who = [w for w in words if w in self.things]
         width = SHOTS[size]
@@ -168,22 +190,29 @@ def main():
             t = (f - spec["f0"]) / fps
             i = max(j for j, b in enumerate(spec["beats"]) if b["f0"] <= f)
             beat = spec["beats"][i]
+            stage.tick(1 / fps if f > spec["f0"] else 0.0, beat.get("freeze"), beat.get("awake", ()))
             if f == beat["f0"]:
                 for name, move in beat["do"].items():
-                    stage.things[name].act(move, t)
+                    stage.things[name].act(move, stage.clock[name])
+                for name, flat in beat.get("flat", {}).items():
+                    stage.things[name].press(flat, stage.clock[name])
                 stage.faces.update(beat["face"])
             if f not in frames:
                 continue
             for name, th in stage.things.items():
                 if isinstance(th, Character):
                     m = beat["mouth"][f - beat["f0"]] if beat.get("who") == name else 0.0
-                    th.update(t, stage.faces.get(name, "normal"), m)
+                    th.update(stage.clock[name], stage.faces.get(name, "normal"), m)
                 else:
-                    th.update(t)
+                    th.update(stage.clock[name])
             if stage.update_set:
-                stage.update_set(t)
+                stage.update_set(stage.clock[None])
             bpy.context.view_layer.update()
-            stage.aim(beat["camera"], t, (f - beat["f0"]) / max(1, beat["f1"] - beat["f0"]), plan["h"] > plan["w"])
+            k = (f - beat["f0"]) / max(1, beat["f1"] - beat["f0"])
+            if beat.get("cam"):
+                stage.film(beat["cam"], t, k)
+            else:
+                stage.aim(beat["camera"], t, k, plan["h"] > plan["w"])
             scene.render.filepath = str(out / f"{f:05d}.jpg")
             bpy.ops.render.render(write_still=True)
             done += 1

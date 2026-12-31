@@ -1,0 +1,67 @@
+[
+ {
+  "name": "tanaka",
+  "seed": 44,
+  "text": "[terrified, screaming]<forceful>うわあああああっ!</forceful>[pause][weary, resigned]三年ぶりに……有給を出しただけなのに。[long pause][nervous, hesitant]あの、部長。[soft inhalation]三年ぶりの、有給です。[long pause][desperate, pleading]お願いしますっ![long pause][strained, in pain]そこを……[shaky inhale]なんとかあ……![long pause][breathless, determined]まだ……<forceful>まだですっ!</forceful>[long pause][startled, breathy]え……?[sharp inhale][ecstatic, shouting]<forceful>やっ、たあああああっ!</forceful>[long pause][stunned, flat]……は?[long pause]<whisper>[sly, confident]一秒あれば、十分だ。</whisper>[long pause][cheerful, smug]はい。[brief pause]ハンコ、お借りしました。",
+  "style_caption": "コメディアニメの主人公のように、感情の振れ幅を大げさに演じる。叫ぶところは全力で、落ち込むところは消え入るように。セリフごとにはっきり気持ちを切り替える。",
+  "voice_caption": "高めの中音域を持つ二十代前半の男性の声。明るく軽い響きで、少し鼻にかかった、張りのあるクリアな質感。"
+ },
+ {
+  "name": "bucho",
+  "seed": 108,
+  "text": "[bored, flat]却下。[long pause][annoyed, gruff]<forceful>却下!</forceful>[long pause][furious, shouting]<forceful>却下ァ!</forceful>[long pause][enraged, roaring]<forceful><slow>却っ下ァァァァ!</slow></forceful>[long pause][soft breathy sigh][suspiciously gentle, warm]いいよ。[brief pause]承認。[long pause][breathy chuckle][smug, teasing]一秒な。[long pause][smug, amused]楽しかったか?[long pause][confused, muttering]……ん?[sharp gasp][horrified, shouting]<forceful>俺の、退職届ぇぇ!?</forceful>",
+  "style_caption": "コメディアニメの憎たらしい悪役上司。だるそうな一言から始まり、怒鳴り声へどんどん大きくなり、急に不気味なほど優しくなる。芝居がかった、間をたっぷり使う演技。",
+  "voice_caption": "五十代の男性の声。低く太い胸の響きがあり、ざらざらとした強いしゃがれが混じる、渋くて重い質感。"
+ },
+ {
+  "name": "shinjin",
+  "seed": 104,
+  "text": "[shy, hesitant]あのぉ……[soft inhalation][hopeful, polite]有給、いただけますか?",
+  "style_caption": "おずおずと、でも期待をこめて尋ねる新入社員。",
+  "voice_caption": "十代後半の若い男性の声。高めの中音域で、柔らかく素直な、まだあどけなさの残る澄んだ質感。"
+ },
+ {
+  "name": "tanaka_umi",
+  "seed": 7,
+  "text": "[ecstatic, laughing]<forceful>ひゃっほーーーう!</forceful>[laughing]さいっこうだあああっ!",
+  "style_caption": "南の島で大はしゃぎ。喜びが爆発した全力の叫び。",
+  "ref": [
+   "tanaka",
+   3.5,
+   12
+  ]
+ },
+ {
+  "name": "tanaka_isu",
+  "seed": 7,
+  "text": "[cold, contemptuous][low voice]……却下。",
+  "style_caption": "椅子にふんぞり返り、低く冷たく、感情を殺して言い放つ。",
+  "ref": [
+   "tanaka",
+   3.5,
+   12
+  ]
+ },
+ {
+  "name": "bucho_taishoku",
+  "seed": 3,
+  "text": "[confused, muttering]ん?……[sharp gasp][horrified, shouting]<forceful>俺の、退職届ぇぇぇ!?</forceful>",
+  "style_caption": "書類を見て固まり、次の瞬間、目玉が飛び出るほど驚いて叫ぶ。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ },
+ {
+  "name": "bucho_tobu",
+  "seed": 7,
+  "text": "[terrified, screaming]<forceful>うわあああああああっ!</forceful>",
+  "style_caption": "椅子ごと空へ吹き飛ばされながら絶叫する。",
+  "ref": [
+   "bucho",
+   13.8,
+   12.2
+  ]
+ }
+]

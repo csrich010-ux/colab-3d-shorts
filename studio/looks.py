@@ -3,7 +3,7 @@ import math
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 COLORS = {
     "white": "#f4f1ea", "black": "#23232a", "gray": "#8d9199", "red": "#e2483d",
@@ -199,3 +199,15 @@ def label(text, size, material, parent=None, at=(0, 0, 0), rot=(90, 0, 0), depth
         if _font:
             cu.font = _font
     return add("label", cu, parent, at, rot, material)
+
+
+def fit(text, wide, high, material, parent=None, at=(0, 0, 0), rot=(90, 0, 0), depth=0.01):
+    """幅と高さにちょうど収まる大きさで文字を置く。"""
+    ob = label(text, 1.0, material, parent, at, rot, depth)
+    bpy.context.view_layer.update()
+    xs, ys = [c[0] for c in ob.bound_box], [c[1] for c in ob.bound_box]
+    k = min(wide / max(1e-4, max(xs) - min(xs)), high / max(1e-4, max(ys) - min(ys)))
+    ob.data.size, ob.data.extrude = k, depth
+    q = Euler([math.radians(a) for a in rot]).to_matrix()      # 真ん中にそろえる
+    ob.location = Vector(at) - q @ Vector(((max(xs) + min(xs)) / 2 * k, (max(ys) + min(ys)) / 2 * k, 0))
+    return ob

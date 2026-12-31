@@ -24,6 +24,7 @@ class Character:
         self.name, self.root = name, root
         self.move, self.since, self.face = "idle", 0.0, "normal"
         self.last_pose, self.last_face = None, None
+        self.flat, self.flat_from, self.flat_t, self.size = 1.0, 1.0, -9.0, root.scale.x
         skin = L.mat(L.COLORS.get(spec.get("skin", "skin"), spec.get("skin", "skin")), 0.5, coat=0.15)
         main = L.mat(spec.get("color", "sky"), 0.75)
         pants = L.mat(spec.get("pants", spec.get("color", "navy")), 0.75)
@@ -108,7 +109,7 @@ class Character:
         L.tube(L.arc((-0.060, 0.008, -0.022), (0.060, 0.008, -0.022), (0, -0.008, 0.034)), 0.0090, ink, group("frown"))
         L.tube(L.arc((-0.022, 0, 0), (0.022, 0, 0), (0, -0.002, -0.010)), 0.0085, ink, group("small"))
         L.add("o", L.blob(0.040, 0.016, 0.055), group("o"), material=red)
-        for key, (w, d) in {"open": (0.062, 0.050), "grin": (0.092, 0.066)}.items():
+        for key, (w, d) in {"open": (0.062, 0.050), "grin": (0.092, 0.066), "wide": (0.105, 0.125)}.items():
             g = group(key)
             L.add(key, L.blob(w, 0.018, d, 2.2, keep=lambda x, yy, zz: zz < 0.012), g, (0, 0, 0.016), material=red)
             L.add("lip", L.blob(w * 0.97, 0.016, 0.006), g, (0, -0.001, 0.027), material=L.mat("white", 0.4))
@@ -166,6 +167,17 @@ class Character:
                 L.add("rim", L.torus(0.092, 0.010), h, (s * 0.145, _face_y(0.145, 0.02) - 0.045, 0.015), (90, 0, s * 9), fr)
                 L.tube([(s * 0.235, -0.36, 0.02), (s * 0.40, -0.18, 0.02), (s * 0.43, 0.0, 0.02)], 0.009, fr, h)
             L.tube(L.arc((-0.055, -0.425, 0.02), (0.055, -0.425, 0.02), (0, -0.01, 0.012)), 0.009, fr, h)
+        if "sunglasses" in wear:
+            fr = L.mat("#15151b", 0.12, coat=1.0)
+            for s in (1, -1):
+                L.add("lens", L.blob(0.118, 0.022, 0.082, 3.0), h, (s * 0.145, _face_y(0.145, 0.02) - 0.040, 0.015), (0, 0, s * 9), fr)
+                L.tube([(s * 0.245, -0.355, 0.03), (s * 0.40, -0.18, 0.03), (s * 0.43, 0.0, 0.03)], 0.011, fr, h)
+            L.tube(L.arc((-0.055, -0.425, 0.035), (0.055, -0.425, 0.035), (0, -0.01, 0.012)), 0.012, fr, h)
+        if "lei" in wear:
+            for i in range(15):
+                a = i / 15 * math.tau
+                L.add("lei", L.blob(0.052, 0.052, 0.040), self.body, (0.245 * math.sin(a), 0.02 - 0.225 * math.cos(a), 0.80 - HIP - 0.085 * (1 + math.cos(a))),
+                      material=L.mat(("pink", "yellow", "#ffffff", "orange")[i % 4], 0.7))
         if "earplugs" in wear:
             for s in (1, -1):
                 L.add("plug", L.blob(0.055, 0.04, 0.04), h, (s * 0.475, -0.02, -0.02), material=L.mat("yellow", 0.6))
@@ -206,7 +218,17 @@ class Character:
             self.last_pose = self.pose_at(t)
             self.move, self.since = move, t
 
+    def press(self, flat, t):
+        """縦につぶす。1でもとに戻る。"""
+        self.flat_from, self.flat, self.flat_t = self.flat_now(t), flat, t
+
+    def flat_now(self, t):
+        a = max(0.0, t - self.flat_t)
+        return max(0.06, self.flat + (self.flat_from - self.flat) * math.exp(-a * 16) * math.cos(a * 26))
+
     def update(self, t, face, mouth):
+        q = self.flat_now(t)
+        self.root.scale = (self.size * q ** -0.34, self.size * q ** -0.34, self.size * q)
         self.apply(self.pose_at(t), face, mouth, t)
 
     def apply(self, p, face, mouth, t=0.0):
@@ -245,7 +267,7 @@ class Character:
             b.location.z = 0.135 + up
             b.rotation_euler.y = math.radians(s * angle)
         talking = mouth > 0.06
-        show = ("open" if shape != "grin" else "grin") if talking else shape
+        show = (shape if shape in ("grin", "wide") else "open") if talking else shape
         for key, g in self.mouths.items():
             on = key == show
             for c in g.children:

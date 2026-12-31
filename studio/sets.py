@@ -101,6 +101,85 @@ def office(o):
     light("AREA", (2.6, -2.0, 2.8), (0, 0.2, 0.9), 45 if day else 30, "#ffe2c0" if day else "#ff9a6a", 2.0)
 
 
+def bossroom(o):
+    """部長室。broken: true で、壁も天井もふき飛んだあと。"""
+    rnd, broken = random.Random(6), o.get("broken")
+    if o.get("fill"):        # 手前の低い所からの光
+        light("AREA", (0.7, -4.6, 1.3), (0, 0, 1.2), o["fill"], "#fff2e2", 2.4)
+    put(L.box(9, 8, 0.1, 0), (0, 0, -0.05), color="#8a6a52" if not broken else "#8d8078", rough=0.45)
+    put(L.box(3.6, 2.9, 0.02, 0.01), (0, -0.1, 0.01), color="#9c2f2c" if not broken else "#84413b", rough=0.95)
+    put(L.box(3.3, 2.6, 0.024, 0.01), (0, -0.1, 0.01), color="#b8443c" if not broken else "#96504a", rough=0.95)
+    if broken:
+        for i in range(17):      # ぎざぎざに残った壁
+            h = 0.35 + 0.95 * abs(S(i * 1.9)) * rnd.uniform(0.5, 1)
+            put(L.box(0.56, 0.16, h, 0.02), (-4.2 + i * 0.52, 2.55, h / 2), (0, rnd.uniform(-4, 4), 0), color="#d8c39c", rough=0.9)
+        for i in range(12):
+            h = 0.3 + 0.8 * abs(S(i * 2.3)) * rnd.uniform(0.4, 1)
+            put(L.box(0.16, 0.56, h, 0.02), (-3.1, -2.4 + i * 0.45, h / 2), (rnd.uniform(-4, 4), 0, 0), color="#d8c39c", rough=0.9)
+        for i in range(46):
+            q, a, r = rnd.uniform(0.07, 0.30), rnd.uniform(0, math.tau), rnd.uniform(1.75, 3.6)
+            put(L.box(q, q * .8, q * .7, 0.02), (r * C(a), r * S(a) * 0.72 + 0.35, q * 0.28), [rnd.uniform(0, 90) for _ in range(3)],
+                color=rnd.choice(["#b9b2a6", "#8f8a86", "#d8cfbf", "#7b4526"]), rough=0.9)
+        for i in range(16):      # 遠くの町
+            h = rnd.uniform(1.4, 4.6)
+            put(L.box(1.5, 1.2, h, 0.03), (-11 + i * 1.5, 13 + rnd.uniform(-1, 2), h / 2 - 1.2), color=rnd.choice(["#a9bdf0", "#c9d6e6", "#b7c9d9", "#dbe3ee"]), rough=0.8)
+        put(L.box(90, 90, 0.1, 0), (0, 25, -0.16), color="#b9c2ae", rough=0.95)
+        for x, y, z, r in ((-4.5, 16, 6.8, 1.0), (-3.3, 16, 7.0, 1.3), (-2.0, 16, 6.7, .9), (3.6, 17, 8.4, 1.1), (4.9, 17, 8.6, 1.4), (6.2, 17, 8.3, .9)):
+            put(L.blob(r * 1.2, r, r * .7), (x, y, z), color="#ffffff", rough=1.0, glow=0.3)
+        sky("#d3efff", "#4aa5f0", 0.85)
+        light("SUN", (-4, -6, 6), (0, 0, 0), 2.6, "#fff0d2")
+        light("AREA", (1.5, -4.2, 2.8), (0, 0.2, 0.9), 70, "#dfeaff", 2.5)
+        return
+    put(L.box(9, 0.1, 7, 0), (0, 2.6, 3.5), color="#e4c795", rough=0.9)
+    put(L.box(0.1, 8, 7, 0), (-3.1, 0, 3.5), color="#dcbd88", rough=0.9)
+    put(L.box(0.1, 8, 7, 0), (3.4, 0, 3.5), color="#dcbd88", rough=0.9)
+    put(L.box(9, 0.07, 0.85, 0.01), (0, 2.53, 0.42), color="#7b4526", rough=0.4, coat=0.5)
+    put(L.box(1.75, 0.08, 0.62, 0.02), (0.15, 2.52, 2.55), color="#5e3820", rough=0.4)
+    put(L.box(1.62, 0.02, 0.49, 0), (0.15, 2.47, 2.55), color="#fbf5e4", rough=0.8)
+    L.fit(o.get("motto", "年中無休"), 1.40, 0.36, L.mat("#22201f", 0.6), None, (0.15, 2.455, 2.55), depth=0.004)
+    put(L.box(1.3, 0.10, 1.4, 0.03), (-1.85, 2.54, 2.0), color="white", rough=0.5)
+    put(L.box(1.16, 0.02, 1.26, 0), (-1.85, 2.48, 2.0), color="#bfe6ff", glow=1.8)
+    put(L.box(0.05, 0.04, 1.26, 0.01), (-1.85, 2.465, 2.0), color="white")
+    put(L.box(1.2, 0.42, 1.45, 0.02), (2.1, 2.3, 0.72), color="#6b3d22", rough=0.35, coat=0.6)
+    for i in range(3):
+        x = 1.72 + i * 0.38
+        put(L.cyl(0.06, 0.05), (x, 2.24, 1.45), color="#5e3820")
+        put(L.blob(0.085, 0.085, 0.13, 2, 0.2), (x, 2.24, 1.62), color="#f3bf3a", metal=0.8, rough=0.25)
+    sky("#f3e4cc", strength=0.45)
+    light("AREA", (-2.2, -3.0, 4.6), (0, 0.2, 0.9), 210, "#fff0d6", 1.7)
+    light("AREA", (2.8, -2.6, 3.0), (0, 0.2, 0.9), 70, "#dfe6ff", 2.0)
+    light("AREA", (0.3, 1.9, 4.6), (0, 0.6, 0.9), 45, "#ffdca8", 1.2)
+
+
+def beach(o):
+    """南の島。sea: true で海の上。"""
+    sea = o.get("sea")
+    if not sea:
+        put(L.box(60, 9, 0.2, 0), (0, -0.6, -0.1), color="#f6dfae", rough=0.95)
+        for i in range(26):
+            put(L.blob(0.34, 0.16, 0.10, cuts=6), (-7.5 + i * 0.6, 3.75 + 0.18 * S(i * 1.7), 0.0), color="#ffffff", rough=0.9)
+    put(L.box(90, 60 if not sea else 90, 0.1, 0), (0, 34 if not sea else 20, -0.07), color="#23b5cf", rough=0.12, coat=1.0)
+    put(L.blob(7, 2, 1.8, 2.2, cuts=10), (9, 34, -0.1), color="#4d9d6a", rough=0.9)
+    put(L.blob(4, 2, 3.0, 2.0, 0.4, 10), (12, 35, -0.1), color="#5aa878", rough=0.9)
+    if not sea:
+        for x, y, h, dx in ((-1.75, 2.5, 3.3, 0.5), (2.3, 2.9, 3.9, -0.7), (3.2, 2.0, 2.9, 0.4)):
+            L.tube(L.arc((x, y, 0), (x + dx, y, h), (-dx * 0.35, 0, 0)), 0.095, L.mat("#a9764a", 0.9))
+            for i in range(9):
+                a = i * math.tau / 9
+                tip = (x + dx + 1.15 * C(a), y + 1.0 * S(a), h - 0.30 + 0.10 * S(i * 2.0))
+                ps = L.arc((x + dx, y, h), tip, (0, 0, 0.42), 7)
+                for j, q in enumerate(ps[1:]):
+                    r = 0.20 * (1 - j / 6.5) + 0.03
+                    put(L.blob(0.19, r, 0.025, cuts=5), q, (0, 0, math.degrees(a)), color="#3fae5a", rough=0.6)
+            for i in range(3):
+                put(L.blob(0.10, 0.10, 0.11, cuts=7), (x + dx + 0.13 * C(i * 2.1), y - 0.12 + 0.1 * S(i * 2.1), h - 0.14), color="#7a4b30", rough=0.7)
+    for x, z, r in ((-6, 9.5, 1.5), (-4.2, 9.9, 2.0), (-2.2, 9.4, 1.4), (5, 12.5, 1.6), (7, 12.9, 2.1)):
+        put(L.blob(r * 1.25, r, r * .7, cuts=9), (x, 36, z), color="#ffffff", rough=1.0, glow=0.35)
+    sky("#c8f1ff", "#1f8ff0", 0.95)
+    light("SUN", (-4, -6, 6), (0, 0, 0), 3.3, "#fff0c8")
+    light("AREA", (1.6, -4.5, 2.2), (0, 0.2, 0.9), 95, "#fff0dc", 2.5)
+
+
 def kitchen(o):
     _room("#cfe7dc", "#d9b98c")
     _window(-1.35, 2.25, 0.9, 0.9, o.get("time", "day") == "day")
@@ -216,4 +295,4 @@ def studio(o):
     light("AREA", (2.8, -2.0, 2.6), (0, 0, 0.9), 70, "#dfe8ff", 2.0)
 
 
-SETS = {f.__name__: f for f in (bedroom, office, kitchen, street, clouds, moon, studio)}
+SETS = {f.__name__: f for f in (bossroom, beach, bedroom, office, kitchen, street, clouds, moon, studio)}

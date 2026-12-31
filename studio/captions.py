@@ -52,7 +52,7 @@ def text_image(lines, size, fill, edge, width, weight="Black", gap=1.16):
     return im
 
 
-FX = ("lines", "dark", "flash", "punch", "shake", "red", "split", "gray")
+FX = ("lines", "dark", "flash", "punch", "shake", "red", "split", "gray", "rewind", "cold")
 
 
 class Captions:
@@ -124,6 +124,15 @@ class Captions:
                 im = Image.merge("RGB", (ImageChops.offset(r, s, 0), g, ImageChops.offset(bl, -s, 0)))
             if "gray" in names:
                 im = ImageEnhance.Color(im).enhance(0.12)
+            if "cold" in names:
+                im = Image.blend(im, ImageChops.multiply(ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.45)).enhance(1.5), Image.new("RGB", im.size, "#b4ccff")), 0.75)
+            if "rewind" in names:       # 巻き戻し
+                im = ImageEnhance.Color(im).enhance(0.35)
+                rnd = random.Random(int(t * 24))
+                for _ in range(9):
+                    y, bar = rnd.randrange(h - 60), rnd.randrange(8, 60)
+                    im.paste(ImageChops.offset(im.crop((0, y, w, y + bar)), rnd.randrange(-120, 120), 0), (0, y))
+                    ImageDraw.Draw(im).rectangle((0, y, w, y + 3), fill="#ffffff")
             if "red" in names:
                 im = Image.blend(im, ImageChops.multiply(im, Image.new("RGB", im.size, "#ff5a3c")), 0.42)
             n = int(t * 14) % 6
@@ -141,10 +150,12 @@ class Captions:
             if not a <= t < b:
                 continue
             k = min(1.0, (t - a) / max(0.01, (b - a) * 0.86))
-            v = round(c["from"] + (c["to"] - c["from"]) * k)
+            n = c.get("digits", 0)
+            show = lambda v: f"{v:,.{n}f}"
+            v = c["from"] + (c["to"] - c["from"]) * k
             f1, f2 = font(46), font(92)
-            num, w1, w3 = f"{v:,}", f1.getlength(c.get("label", "")), f1.getlength(c.get("unit", ""))
-            wide = max(f2.getlength(f"{max(abs(c['from']), abs(c['to'])):,}"), f2.getlength(num))
+            num, w1, w3 = show(v), f1.getlength(c.get("label", "")), f1.getlength(c.get("unit", ""))
+            wide = max(f2.getlength(show(max(abs(c['from']), abs(c['to'])))), f2.getlength(num))
             w = int(w1 + wide + w3 + 100)
             im = Image.new("RGBA", (w, 128))
             d = ImageDraw.Draw(im)
@@ -160,7 +171,7 @@ class Captions:
             if a <= t < b:
                 key = "word:" + text
                 if key not in self.cache:
-                    size = min(230, int(980 / max(2.2, len(text) * 0.86)))
+                    size = min(230, int(900 / max(2.2, len(text))))
                     im = text_image([text], size, "#ffe23d", "#16161c", max(10, size // 11))
                     edge = text_image([text], size, "#ffffff", "#ffffff", max(16, size // 7))
                     edge.paste(im, ((edge.width - im.width) // 2, (edge.height - im.height) // 2), im)

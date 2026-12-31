@@ -56,16 +56,34 @@ class Prop:
         elif mv == "squash":
             q = math.exp(-a * 6) * C(a * 22)
             k = [1 + 0.35 * q, 1 + 0.35 * q, max(0.2, 1 - 0.55 * q)]
+        elif mv == "fall":      # from の高さから to まで落ちて、press まで押しこむ
+            sp, q = self.spec, 1 / self.root.scale.z
+            top, end, low, sec = sp.get("from", 4) * q, sp.get("to", 0) * q, sp.get("press", sp.get("to", 0)) * q, sp.get("time", 0.5)
+            if a < sec:
+                loc, rot = [0, 0, top + (end - top) * (a / sec) ** 1.7], [1.2 * S(t * 31), 1.0 * S(t * 27), 0]
+            else:
+                q = a - sec
+                loc = [0, 0, low + (end - low) * math.exp(-q * 34) + 0.05 * math.exp(-q * 9) * abs(S(q * 32))]
+        elif mv == "rise":
+            loc = [0, 0, (self.spec.get("press", self.spec.get("to", 0)) + 30 * a * a) / self.root.scale.z]
+        elif mv == "launch":
+            rot, loc = [0, 5 * S(t * 33), 260 * a], [0.02 * S(t * 40), 0, 0.3 * a + 7.5 * a * a]
+        elif mv == "away":      # 空のかなたへ小さくなる
+            q = max(0.02, 1 - a / 0.95) ** 1.5
+            loc, rot, k = [1.1 * a, 0, 1.5 * a], [120 * a, 0, 420 * a], [q] * 3
         elif mv == "gone":
             k = [0.0001] * 3
         g.location, g.scale = loc, k
         g.rotation_euler = [math.radians(v) for v in rot]
         for f in self.parts.get("flames", []):
-            on = mv in ("fly", "shake") or self.parts.get("lit")
+            on = mv in ("fly", "shake", "launch", "away") or self.parts.get("lit")
             q = (0.85 + 0.25 * S(t * 60 + f.location.x * 9)) if on else 0.0001
             f.scale = (q ** 0.5, q ** 0.5, q)
         for i, (ob, r1, r2, r3) in enumerate(self.parts.get("sheets", [])):
-            if mv == "burst":
+            if mv == "party":       # クラッカー。上がって、ひらひら落ちる
+                an, q = r2 * math.tau, 1 - math.exp(-a * 3.4)
+                ob.location = ((0.5 + 2.3 * r1) * q * C(an), (0.3 + 1.2 * r1) * q * S(an) - 0.3, 0.5 + (0.9 + 2.0 * r3) * q - 0.55 * max(0, a - 0.3) ** 1.3)
+            elif mv == "burst":
                 q = a * (3.2 + 5 * r1)
                 an, up = r2 * math.tau, (r3 - 0.25) * 1.5
                 ob.location = (q * C(an), q * S(an) * 0.6, 0.8 + q * up - 1.2 * a * a)
@@ -79,6 +97,20 @@ class Prop:
             q = (a * 2.2 + i / 4) % 1.0
             ob.location = (0, -0.5 - 1.9 * q, 0)
             ob.scale = [max(0.001, (0.12 + 1.5 * q) * (1 if mv == "pulse" else 0))] * 3
+        for ob, r1, r2, r3 in self.parts.get("chunks", []):
+            an, v = r2 * math.tau, 2.2 + 6.5 * r1
+            on = mv == "burst"
+            z = (1.5 + 7.5 * r3) * a - 7.5 * a * a if on else 0
+            ob.location = (v * a * C(an), v * a * S(an) * 0.7, max(0.05, z)) if on else (0, 0, -50)
+            if z > 0.05 and on:
+                ob.rotation_euler = (a * 9 * r1, a * 8 * r2, a * 7 * r3)
+        for ob, r1, r2, r3 in self.parts.get("puffs", []):
+            an, q = r2 * math.tau, 1 - math.exp(-a * (2.2 + r1))
+            size = (0.18 + 0.75 * r3) * (0.3 + q) * max(0.0, 1 - max(0, a - 0.12) / ((0.5 + 0.8 * r1) * self.spec.get("life", 1))) if mv == "burst" else 0
+            ob.location = ((0.9 + 2.6 * r1) * q * C(an), (0.7 + 1.8 * r1) * q * S(an), 0.25 + 1.3 * r3 * q + 0.35 * a)
+            ob.scale = [max(0.001, size)] * 3
+        for ob, at, i in self.parts.get("foam", []):
+            ob.location = (at[0] + 0.05 * S(t * 9 + i), at[1], at[2] + 0.07 * S(t * 12 + i * 1.9))
         for r in self.parts.get("rotor", []):
             r.rotation_euler.z = t * 38
 
@@ -223,6 +255,159 @@ def paperstorm(p):
                          for i in range(int(p.spec.get("level", 70)))]
 
 
+def hanko(p):
+    """ハンコ。text が印の文字。style は wood / steel / gold / giant。大きさは size で変える。"""
+    style, text = p.spec.get("style", "wood"), p.text or "却下"
+    body, trim = {"wood": (L.mat("#b9743a", 0.35, coat=0.6), L.mat("#8a4f24", 0.4, coat=0.5)),
+                  "steel": (L.mat("#aeb6c0", 0.28, metal=0.9), L.mat("#4b525d", 0.35, metal=0.8)),
+                  "gold": (L.mat("#f3bf3a", 0.22, metal=0.8, coat=0.4), L.mat("#c98a1c", 0.3, metal=0.8)),
+                  "giant": (L.mat("#2b2730", 0.35, coat=0.7), L.mat("#d9a62e", 0.28, metal=0.8))}[style]
+    ink = L.mat(p.color or ("#e0261c" if text != "承認" else "#e8431f"), 0.5, glow=1.6 if style == "giant" else 0.5)
+    p.add(L.box(1.0, 1.0, 0.10, 0.02), (0, 0, 0.05), m=ink)
+    p.add(L.box(1.06, 1.06, 0.62, 0.05), (0, 0, 0.42), m=body)
+    p.add(L.box(1.12, 1.12, 0.09, 0.03), (0, 0, 0.17), m=trim)
+    p.add(L.box(1.12, 1.12, 0.09, 0.03), (0, 0, 0.71), m=trim)
+    p.add(L.cyl(0.24, 0.62, 0.17), (0, 0, 0.73), m=body)
+    p.add(L.blob(0.30, 0.30, 0.26), (0, 0, 1.44), m=trim)
+    pale = L.mat("#fff3e4", 0.5, glow=1.4)
+    L.fit(text, 0.84, 0.80, pale, p.g, (0, 0, -0.004), (180, 0, 0), 0.004)
+    for a in (0, 90, -90):
+        q = math.radians(a)
+        L.fit(text, 0.86, 0.44, L.mat("#ffffff", 0.5, glow=0.7), p.g, (0.536 * S(q), -0.536 * C(q), 0.43), (90, 0, a), 0.004)
+
+
+def bossdesk(p):
+    """えらい人の机。text は名札。"""
+    m, dark = p.m("#7b4526", rough=0.3, coat=0.7), L.mat("#54301b", 0.35, coat=0.5)
+    p.add(L.box(1.50, 0.70, 0.08, 0.025), (0, 0, 0.66), m=m)
+    p.add(L.box(1.38, 0.06, 0.60, 0.02), (0, -0.26, 0.32), m=dark)
+    for x in (-0.64, 0.64):
+        p.add(L.box(0.14, 0.60, 0.62, 0.02), (x, 0, 0.31), m=m)
+    p.add(L.box(1.10, 0.02, 0.42, 0.01), (0, -0.295, 0.34), m=m)
+    if p.text:
+        p.add(L.box(0.40, 0.10, 0.13, 0.015), (0.42, -0.24, 0.765), m=L.mat("#1f1d24", 0.3, coat=0.8))
+        L.fit(p.text, 0.32, 0.095, L.mat("#ffd878", 0.4, glow=0.6), p.g, (0.42, -0.293, 0.768), depth=0.002)
+
+
+def chair(p):
+    """革の椅子。rocket: true で炎が出る。"""
+    skin, met = p.m("#3a2a2c", rough=0.35, coat=0.6), L.mat("gray", 0.3, metal=0.8)
+    p.add(L.blob(0.36, 0.34, 0.09, 3.4), (0, 0, 0.34), m=skin)
+    p.add(L.blob(0.40, 0.09, 0.56, 3.6), (0, 0.33, 0.84), (-6, 0, 0), skin)
+    for s in (1, -1):
+        p.add(L.blob(0.06, 0.24, 0.05, 3), (s * 0.40, 0, 0.55), m=skin)
+        p.add(L.cyl(0.025, 0.2), (s * 0.40, 0.05, 0.34), m=met)
+    p.add(L.cyl(0.05, 0.26), (0, 0, 0.06), m=met)
+    p.add(L.cyl(0.30, 0.05), (0, 0, 0.01), m=met)
+    if p.spec.get("rocket"):
+        fl = []
+        for r, c, h, st in ((0.24, "orange", 1.05, 7), (0.13, "#fff0a8", 0.65, 14)):
+            f = p.add(L.blob(r, r, h, 1.6), (0, 0, 0.02), m=L.mat(c, 0.6, glow=st))
+            for v in f.data.vertices:
+                v.co.z -= h * 0.8
+            fl.append(f)
+        p.parts["flames"] = fl
+
+
+def letter(p):
+    """紙1枚。text が題名、seal を書くと赤い印が押される。flat: true で寝かせる。"""
+    g = L.empty("sheet", p.g, rot=(-90 if p.spec.get("flat") else 0, 0, 0))
+    p.add(L.box(0.36, 0.008, 0.48, 0), m=L.mat("#fffdf6", 0.8), parent=g)
+    L.fit(p.text, 0.29, 0.10, L.mat("#1d1d24", 0.6), g, (0, -0.006, 0.160), depth=0.001)
+    for i in range(4):
+        p.add(L.box(0.26 - 0.05 * (i == 3), 0.003, 0.010, 0), (-0.025 * (i == 3), -0.005, 0.06 - i * 0.048), m=L.mat("#aab0b8", 0.8), parent=g)
+    if p.spec.get("seal"):
+        red = L.mat("#dc2a1c", 0.5, glow=0.5)
+        r = L.empty("seal", g, (0.05, -0.009, -0.12), (0, 12, 0))
+        for x, z, w, h in ((0, 0.075, 0.25, 0.014), (0, -0.075, 0.25, 0.014), (0.125, 0, 0.014, 0.164), (-0.125, 0, 0.014, 0.164)):
+            p.add(L.box(w, 0.003, h, 0), (x, 0, z), m=red, parent=r)
+        L.fit(p.spec["seal"], 0.215, 0.115, red, r, (0, -0.001, 0), depth=0.001)
+
+
+def confetti(p):
+    """紙ふぶき。do に party / rain を書く。"""
+    import random
+    rnd = random.Random(12)
+    cols = ["red", "yellow", "sky", "pink", "mint", "orange", "white"]
+    p.parts["sheets"] = [(p.add(L.box(0.085, 0.055, 0.004, 0), m=L.mat(cols[i % 7], 0.6, glow=0.25)), rnd.random(), rnd.random(), rnd.random())
+                         for i in range(int(p.spec.get("level", 110)))]
+
+
+def blast(p):
+    """がれきと土けむり。do に burst を書く。"""
+    import random
+    rnd = random.Random(21)
+    for i in range(int(p.spec.get("level", 46))):
+        q = rnd.uniform(0.08, 0.34)
+        ob = p.add(L.box(q, q * rnd.uniform(.5, 1.1), q * rnd.uniform(.4, .9), 0.02), m=L.mat(rnd.choice(["#b9b2a6", "#8f8a86", "#d8cfbf", "#7b4526"]), 0.9))
+        p.parts.setdefault("chunks", []).append((ob, rnd.random(), rnd.random(), rnd.random()))
+    for i in range(int(p.spec.get("smoke", 34))):
+        ob = p.add(L.blob(0.62, 0.62, 0.52, 2.0, cuts=8), m=L.mat("#efe6d6", 1.0))
+        p.parts.setdefault("puffs", []).append((ob, rnd.random(), rnd.random(), rnd.random()))
+
+
+def surfboard(p):
+    p.add(L.blob(0.30, 1.05, 0.045, 2.2), (0, 0, 0.05), (0, 0, 78), p.m("#ff5a4a", rough=0.2, coat=1.0))
+    p.add(L.blob(0.07, 1.04, 0.047, 2.2), (0, 0, 0.053), (0, 0, 78), L.mat("white", 0.2, coat=1.0))
+
+
+def wave(p):
+    """大きな波。"""
+    p.add(L.blob(3.4, 1.0, 1.75, 2.2, 0.1), (0.2, 1.0, 0.1), (24, -9, 0), L.mat("#18a7c9", 0.12, coat=1.0))
+    p.add(L.blob(3.1, 0.7, 1.25, 2.2, 0.1), (0.4, 0.5, 0.0), (18, -9, 0), L.mat("#4ed0dc", 0.12, coat=1.0))
+    fl = []
+    for i in range(24):
+        x = -2.9 + i * 0.25
+        r = 0.20 + 0.10 * S(i * 2.3)
+        fl.append(p.add(L.blob(r, r, r * 0.8, cuts=6), (x, 0.62 + 0.12 * S(i * 1.7), 1.60 - 0.10 * abs(x) + 0.16 * x * 0.9), m=L.mat("#ffffff", 0.9)))
+    for i in range(14):
+        r = 0.10 + 0.06 * S(i * 3.1)
+        fl.append(p.add(L.blob(r, r, r * 0.7, cuts=6), (-1.7 + i * 0.12, -0.10 - 0.10 * S(i * 2.1), 0.10 + 0.24 * abs(S(i * 1.3))), m=L.mat("#ffffff", 0.9)))
+    p.parts["foam"] = [(f, tuple(f.location), i) for i, f in enumerate(fl)]
+
+
+def lounger(p):
+    m, st = L.mat("white", 0.4), p.m("#ffb42e", rough=0.8)
+    p.add(L.box(0.74, 1.10, 0.09, 0.03), (0, -0.42, 0.30), m=st)
+    p.add(L.box(0.74, 0.92, 0.09, 0.03), (0, 0.42, 0.56), (40, 0, 0), st)
+    for x in (-0.32, 0.32):
+        for y in (-0.85, 0.1):
+            p.add(L.cyl(0.03, 0.28), (x, y, 0), m=m)
+    p.add(L.blob(0.24, 0.10, 0.15, 2.6), (0, 0.62, 0.86), (-46, 0, 0), L.mat("white", 0.9))
+
+
+def parasol(p):
+    p.add(L.cyl(0.03, 2.3), m=L.mat("white", 0.4))
+    for i in range(8):
+        a0 = i * math.tau / 8
+        def keep(x, y, z, a0=a0):
+            return z > 0 and a0 <= math.atan2(y, x) % math.tau < a0 + math.tau / 8
+        ob = p.add(L.blob(1.15, 1.15, 0.52, 2.0, cuts=31, keep=keep), (0, 0, 1.85), m=L.mat("red" if i % 2 else "white", 0.7))
+        ob.modifiers.new("t", "SOLIDIFY").thickness = 0.02
+
+
+def cocktail(p):
+    p.add(L.cyl(0.075, 0.20, 0.10), m=p.m("#ff7a3d", rough=0.1, coat=1.0, glow=0.5))
+    p.add(L.cyl(0.10, 0.05, 0.105), (0, 0, 0.19), m=L.mat("#ffd23d", 0.1, coat=1.0, glow=0.5))
+    L.tube([(0.02, 0, 0.1), (0.07, -0.02, 0.38)], 0.010, L.mat("pink", 0.4), p.g)
+    p.add(L.cyl(0.065, 0.018), (-0.09, -0.02, 0.24), (90, 20, 0), L.mat("yellow", 0.4))
+
+
+def floatring(p):
+    m = [L.mat("red", 0.3, coat=0.8), L.mat("white", 0.3, coat=0.8)]
+    p.add(L.torus(0.36, 0.11), m=m[1])
+    for i in range(4):
+        a = math.radians(45 + 90 * i)
+        p.add(L.blob(0.14, 0.135, 0.13, 2.6), (0.36 * C(a), 0.36 * S(a), 0), (0, 0, math.degrees(a)), m[0])
+
+
+def twinkle(p):
+    """きらっと光る星。do に pop を書く。"""
+    m = L.mat("#fff7c8", 0.4, glow=9)
+    for w, h in ((0.5, 0.055), (0.055, 0.5), (0.13, 0.13)):
+        p.add(L.blob(w, 0.05, h, 1.3), m=m)
+
+
 def table(p):
     m = p.m("wood", rough=0.5, coat=0.2)
     p.add(L.cyl(0.30, 0.05), (0, 0, 0.50), m=m)
@@ -317,5 +502,5 @@ def car(p):
         p.add(L.blob(0.09, 0.03, 0.08), (x * 0.68, -1.03, 0.48), m=L.mat("#fff3c8", 0.3, glow=3))
 
 
-BUILD = {f.__name__: f for f in (workdesk, papers, paperstorm, rings, alarm, propeller, bed, rocketbed, balloonbed, desk, table, laptop, phone, rocket, parcel, plant,
+BUILD = {f.__name__: f for f in (hanko, bossdesk, chair, letter, confetti, blast, surfboard, wave, lounger, parasol, cocktail, floatring, twinkle, workdesk, papers, paperstorm, rings, alarm, propeller, bed, rocketbed, balloonbed, desk, table, laptop, phone, rocket, parcel, plant,
                                  lamp, mug, cup, sign, flag, star, car)}

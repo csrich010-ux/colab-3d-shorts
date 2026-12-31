@@ -170,8 +170,67 @@ def crossarms(t):
     return pose(hl=(-0.10, -0.33, 0.60), hr=(0.10, -0.36, 0.55), tilt=(-4, 0, 0), head=(-4, 2 * S(t * 1.3), 0), squash=1 + 0.012 * S(t * 2))
 
 
+def offer(t):
+    """両手で紙を差し出す。"""
+    w = S(t * 38)
+    return pose(tilt=(16, 0, 0), head=(6, 1.5 * w, 0), hl=(0.13, -0.52 + 0.006 * w, 0.72), hr=(-0.13, -0.52 - 0.006 * w, 0.72), off=(0.004 * w, 0, 0))
+
+
+def dogeza(t):
+    k = 0.5 - 0.5 * C(min(1, t / 0.16) * PI)
+    b = bump(t, 0.24) * 5
+    return pose(off=(0, 0.10 * k, -0.10 * k), tilt=((60 + b) * k, 0, 0), head=(-34 * k, 0, 0), hl=(0.22, -0.55 * k, 0.40 + 0.42 * k),
+                hr=(-0.22, -0.55 * k, 0.40 + 0.42 * k), fl=(0.13, 0.34 * k, 0), fr=(-0.13, 0.34 * k, 0))
+
+
+def crawl(t):
+    a = S(t * 9)
+    return pose(tilt=(12, 0, 6 * a), head=(-8, 0, 9 * a), hl=(0.52, -0.30 - 0.20 * a, 0.62), hr=(-0.52, -0.30 + 0.20 * a, 0.62), off=(0, 0.04 * a, 0))
+
+
+def lift(t):
+    """片手を振り上げる。"""
+    k, w = min(1, t / 0.18), S(t * 50)
+    return pose(hr=(-0.40, -0.16, 0.40 + 0.86 * k), hl=(0.30, -0.42, 0.52), tilt=(-9 * k, -5 * k, 0), head=(-4 + w, 0, 0))
+
+
+def slam(t):
+    k = min(1, t / 0.07)
+    q = math.exp(-t * 9) * S(t * 40)
+    return pose(hr=(-0.22, -0.16 - 0.44 * k, 1.26 - 0.62 * k), hl=(0.30, -0.42, 0.52), tilt=(18 * k + 4 * q, 0, 0), head=(8 * k, 0, 0))
+
+
+def surf(t):
+    a = S(t * 5)
+    return pose(tilt=(12, 7 * a, 52), head=(-6, 0, -46), hl=(0.62, -0.10, 0.86 + 0.10 * a), hr=(-0.62, 0.02, 0.80 - 0.10 * a), off=(0, 0, -0.07 + 0.02 * a),
+                fl=(0.26, -0.06, 0), fr=(-0.26, 0.10, 0), squash=0.95)
+
+
+def lounge(t):
+    b = S(t * 2.4)
+    return pose(tilt=(-48, 0, 0), head=(30 + 2 * b, 0, 0), hl=(0.40, 0.10, 1.02), hr=(-0.44, -0.34, 0.66 + 0.04 * b),
+                fl=(0.12, -0.66, 0.04), fr=(-0.12, -0.62, 0.10 + 0.03 * b), squash=1 + 0.012 * b)
+
+
+def star(t):
+    """大の字で飛び上がる。"""
+    j = bump(t + 0.12, 0.72, 0.7)
+    return pose(off=(0, 0, 0.75 * j), hl=(0.62, -0.05, 1.12), hr=(-0.62, -0.05, 1.12), fl=(0.36, 0, 0.75 * j + 0.05), fr=(-0.36, 0, 0.75 * j + 0.05), head=(-10, 0, 6 * S(t * 9)))
+
+
+def sit(t):
+    return pose(hl=(0.40, -0.26, 0.50), hr=(-0.40, -0.26, 0.50), tilt=(-6, 0, 0), head=(4, 3 * S(t * 1.1), 0), fl=(0.12, -0.34, 0.04), fr=(-0.12, -0.34, 0.04))
+
+
+def cower(t):
+    """見上げて、手でかばう。"""
+    w = S(t * 46)
+    return pose(tilt=(-8, 0, 0), head=(-22, 2 * w, 0), hl=(0.44, -0.20, 1.10 + 0.02 * w), hr=(-0.44, -0.20, 1.10 - 0.02 * w), off=(0.008 * w, 0, 0), squash=0.96)
+
+
 MOVES = {f.__name__: f for f in (idle, talk, wave, point, shock, panic, cheer, jump, walk, run, dance, think, sad,
-                                 stretch, shiver, sleep, slap, hug, fly, type, typefast, typemad, crossarms, shout, bow, blown)}
+                                 stretch, shiver, sleep, slap, hug, fly, type, typefast, typemad, crossarms, shout, bow, blown,
+                                 offer, dogeza, crawl, lift, slam, surf, lounge, star, sit, cower)}
 
 
 def mix(a, b, k):
@@ -189,5 +248,5 @@ FACES = {
     "normal": (1.0, 0.0, 4, "flat"), "happy": (1.0, 0.02, 6, "smile"), "joy": (0.0, 0.03, 8, "grin"),
     "sleepy": (0.42, -0.01, 8, "flat"), "sleep": (0.0, 0.0, 6, "small"), "shock": (1.25, 0.06, 6, "o"),
     "angry": (0.85, -0.035, -20, "frown"), "sad": (0.85, 0.01, 24, "frown"), "smug": (0.55, 0.02, -8, "smile"),
-    "worried": (1.1, 0.03, 20, "small"),
+    "worried": (1.1, 0.03, 20, "small"), "cold": (0.50, -0.03, -14, "frown"), "scream": (1.35, 0.07, 22, "wide"),
 }

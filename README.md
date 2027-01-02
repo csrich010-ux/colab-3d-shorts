@@ -2,9 +2,21 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/csrich010-ux/colab-3d-shorts/blob/main/colab_3d_shorts.ipynb)
 
+![stories/asa.yaml を GPU なしで --draft にしたもの](docs/demo.gif)
+
 台本を書くと、キャラクターが動いてしゃべる縦型の動画 (1080x1920) ができます。モデリングもキーフレームも要りません。ブラウザと Google Colab だけで動くので、自分のパソコンの性能は関係ありません。
 
 動画を作るプログラムは全部 [Zig](https://ziglang.org/) で書いてあります。Blender などの3Dソフトは使わず、光をたどって絵にするレンダラーも、GPU で動く部分も、ざらつき取りも、字幕も、音楽も、このリポジトリのコードだけで動きます。
+
+すぐ試すなら:
+
+```bash
+git clone https://github.com/csrich010-ux/colab-3d-shorts.git && cd colab-3d-shorts
+bash setup.sh
+./tanpen stories/asa.yaml --draft
+```
+
+GPU が無いときは `--cpu` を付けます。上の GIF は GPU の無いマシンで `--cpu --no-voice --draft` で作りました (1コマ5秒くらい)。
 
 | 上司の「ちょっといい？」から逃げた末路 | 有給を1秒だけ取れた末路 |
 |---|---|
